@@ -2208,7 +2208,7 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, struct ma
 		int bottom  = data[0] >> 8;
 		int top     = data[0] & 0xff;
 		int xpos    = (data[1] & 0x1ff) - 0xb8;
-		int sprpri  = (data[1] >> 8) & 0x1e;	// 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo
+		int sprpri  = (data[1] >> 8) & 0x1e;	/* 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo */
 		int hide    = data[2] & 0x4000;
 		int flip    = data[2] & 0x100;
 		int pitch   = (INT8)(data[2] & 0xff);
