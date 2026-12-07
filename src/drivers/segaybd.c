@@ -300,7 +300,6 @@ static WRITE16_HANDLER( io_chip_w )
 			segaic16_set_display_enable(data & 0x80);
 			if (((old ^ data) & 0x20) && !(data & 0x20))
 				watchdog_reset_w(0, 0);
-			if (getenv("YMLOG")) { static int n; if (n++ < 2000 && ((old ^ data) & 0x1c)) fprintf(stderr, "MISC %02x->%02x mask=%04x f=%d\n", old, data, mem_mask, cpu_getcurrentframe()); }
 			cpu_set_reset_line(3, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 			cpu_set_reset_line(1, (data & 0x08) ? ASSERT_LINE : CLEAR_LINE);
 			cpu_set_reset_line(2, (data & 0x04) ? ASSERT_LINE : CLEAR_LINE);
