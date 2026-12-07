@@ -89,6 +89,7 @@ static VIDEO_UPDATE( yboard )
 		return;
 	}
 
+
 	/* draw the yboard sprites */
 	yboard_clip.min_x = yboard_clip.min_y = 0;
 	yboard_clip.max_x = yboard_clip.max_y = 511;
@@ -206,7 +207,10 @@ static void sound_cpu_irq(int state)
 static void delayed_sound_data_w(int param)
 {
 	soundlatch_w(0, param);
-	cpu_set_irq_line(3, IRQ_LINE_NMI, ASSERT_LINE);
+	/* the NMI is edge triggered in this core's Z80: pulse it, as the X-board driver
+	   does (asserting it and clearing it on the latch read leaves it stuck high when
+	   the first command arrives while the sound CPU is still held in reset) */
+	cpu_set_irq_line(3, IRQ_LINE_NMI, PULSE_LINE);
 }
 
 
@@ -219,7 +223,6 @@ static WRITE16_HANDLER( sound_data_w )
 
 static READ_HANDLER( sound_data_r )
 {
-	cpu_set_irq_line(3, IRQ_LINE_NMI, CLEAR_LINE);
 	return soundlatch_r(offset);
 }
 
@@ -297,6 +300,7 @@ static WRITE16_HANDLER( io_chip_w )
 			segaic16_set_display_enable(data & 0x80);
 			if (((old ^ data) & 0x20) && !(data & 0x20))
 				watchdog_reset_w(0, 0);
+			if (getenv("YMLOG")) { static int n; if (n++ < 2000 && ((old ^ data) & 0x1c)) fprintf(stderr, "MISC %02x->%02x mask=%04x f=%d\n", old, data, mem_mask, cpu_getcurrentframe()); }
 			cpu_set_reset_line(3, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 			cpu_set_reset_line(1, (data & 0x08) ? ASSERT_LINE : CLEAR_LINE);
 			cpu_set_reset_line(2, (data & 0x04) ? ASSERT_LINE : CLEAR_LINE);
@@ -1028,12 +1032,14 @@ static struct YM2151interface ym2151_interface =
 };
 
 
+/* same rate setting as the X-board driver: in this core's SegaPCM, SAMPLE15K is
+   the 315-5218 running at 4 MHz (SAMPLE32K plays the samples an octave too high) */
 static struct SEGAPCMinterface segapcm_interface =
 {
-	SEGAPCM_SAMPLE32K,
+	SEGAPCM_SAMPLE15K,
 	BANK_12M | BANK_MASKF8,
 	REGION_SOUND1,
-	50
+	100		/* MAME mixes the SegaPCM at 1.0 and the YM2151 at 0.43 */
 };
 
 
