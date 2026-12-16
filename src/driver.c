@@ -1512,12 +1512,16 @@ const struct GameDriver *test_drivers[] =
 	DRIVER( topspedu )	/* B14 (c) 1987 Taito America Corporation (US) */
 	DRIVER( fullthrl )	/* B14 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( opwolf )	/* B20 (c) 1987 Taito America Corporation (US) */
+	DRIVER( opwolfa )
+	DRIVER( opwolfj )
+	DRIVER( opwolfjsc )
+	DRIVER( opwolfu )
 	DRIVER( opwolfb )	/* bootleg */
 	DRIVER( othunder )	/* B67 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( othundu )	/* B67 (c) 1988 Taito America Corporation (US) */
-	DRIVER( rainbow )	/* B22 (c) 1987 Taito Corporation */
-	DRIVER( rainbowo )	/* B22 (c) 1987 Taito Corporation */
-	DRIVER( rainbowe )	/* B39 (c) 1988 Taito Corporation */
+	DRIVER( rbisland )	/* B22 (c) 1987 Taito Corporation */
+	DRIVER( rbislando )	/* B22 (c) 1987 Taito Corporation */
+	DRIVER( rbislande )	/* B39 (c) 1988 Taito Corporation */
 	DRIVER( jumping )	/* bootleg */
 	DRIVER( arkanoid )	/* A75 (c) 1986 Taito Corporation Japan (World) */
 	DRIVER( arknoidu )	/* A75 (c) 1986 Taito America Corporation + Romstar license (US) */
@@ -1541,9 +1545,16 @@ const struct GameDriver *test_drivers[] =
 	DRIVER( volfied )	/* C04 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( volfiedu )	/* C04 (c) 1989 Taito America Corporation (US) */
 	DRIVER( volfiedj )	/* C04 (c) 1989 Taito Corporation (Japan) */
+	DRIVER( volfiedo )	/* C04 (c) 1989 Taito Corporation Japan (World) */
+	DRIVER( volfieduo )	/* C04 (c) 1989 Taito America Corporation (US) */
+	DRIVER( volfiedjo )	/* C04 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( bonzeadv )	/* B41 (c) 1988 Taito Corporation Japan (World) */
-	DRIVER( bonzeadu )	/* B41 (c) 1988 Taito America Corporation (US) */
+	DRIVER( bonzeadvo )	/* B41 (c) 1988 Taito Corporation Japan (World) */
+	DRIVER( bonzeadvu )	/* B41 (c) 1988 Taito America Corporation (US) */
 	DRIVER( jigkmgri )	/* B41 (c) 1988 Taito Corporation (Japan)*/
+	DRIVER( jigkmgria )	/* B41 (c) 1988 Taito Corporation (Japan)*/
+	DRIVER( bonzeadvp )	/* B41 (c) 1988 Taito Corporation Japan (prototype) */
+	DRIVER( bonzeadvp2 )	/* B41 (c) 1988 Taito Corporation Japan (prototype) */
 	DRIVER( asuka )		/* ??? (c) 1988 Taito Corporation (Japan) */
 	DRIVER( mofflott )	/* C17 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( cadash )	/* C21 (c) 1989 Taito Corporation Japan */
@@ -1575,6 +1586,8 @@ const struct GameDriver *test_drivers[] =
 
 	/* Taito "X"-system games */
 	DRIVER( superman )	/* B61 (c) 1988 Taito Corporation */
+	DRIVER( supermanu )	/* B61 (c) 1988 Taito Corporation */
+	DRIVER( supermanj )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( twinhawk )	/* B87 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( twinhwku )	/* B87 (c) 1989 Taito America Corporation (US) */
 	DRIVER( daisenpu )	/* B87 (c) 1989 Taito Corporation (Japan) */
@@ -3396,6 +3409,28 @@ DokiDoki Penguin Land *not confirmed
 	DRIVER( thndrbld1 ) /* (protected?) */
 
 	/* Working */
+	/* Sega Y-board */
+	DRIVER( gforce2 )
+	DRIVER( gforce2sd )
+	DRIVER( gforce2ja )
+	DRIVER( gforce2j )
+	DRIVER( gloc )
+	DRIVER( glocj )
+	DRIVER( glocu )
+	DRIVER( glocr360 )
+	DRIVER( glocr360j )
+	DRIVER( pdrift )
+	DRIVER( pdrifta )
+	DRIVER( pdrifte )
+	DRIVER( pdriftj )
+	DRIVER( pdriftjb )
+	DRIVER( pdriftja )
+	DRIVER( pdriftl )
+	DRIVER( rchase )
+	DRIVER( rchasej )
+	DRIVER( rchasejb )
+	DRIVER( strkfgtr )
+	DRIVER( strkfgtrj )
 	DRIVER( abcop )  /* 1990 (decrypted) */
 	DRIVER( aburner )	/* (c) 1987 */
 	DRIVER( aburner2 )  /* (c) 1987 */
@@ -6557,11 +6592,83 @@ Other Sun games
 	DRIVER( enigma2a )	/* (c) 1984 Zilec Electronics (bootleg?) */
 	DRIVER( ltcasino )	/* (c) 1982 Digital Controls Inc */
 	DRIVER( ltcasin2 )	/* (c) 1984 Digital Controls Inc */
-	DRIVER( vamphalf )	/* DanBi */
-	DRIVER( hidnctch )	/* Eolith */
-	DRIVER( landbrk )	/* Eolith */
-	DRIVER( racoon )	/* Eolith */
-	DRIVER( xfiles )	/* DfPix */
+	DRIVER( coolmini )	/* vamphalf.c */
+	DRIVER( coolminii )	/* vamphalf.c */
+	DRIVER( jmpbreak )	/* vamphalf.c */
+	DRIVER( jmpbreaka )	/* vamphalf.c */
+	DRIVER( poosho )	/* vamphalf.c */
+	DRIVER( newxpang )	/* vamphalf.c */
+	DRIVER( newxpanga )	/* vamphalf.c */
+	DRIVER( worldadv )	/* vamphalf.c */
+	DRIVER( solitaire )	/* vamphalf.c */
+	DRIVER( suplup )	/* vamphalf.c */
+	DRIVER( luplup )	/* vamphalf.c */
+	DRIVER( luplup29 )	/* vamphalf.c */
+	DRIVER( luplup10 )	/* vamphalf.c */
+	DRIVER( puzlbang )	/* vamphalf.c */
+	DRIVER( puzlbanga )	/* vamphalf.c */
+	DRIVER( vamphalf )	/* vamphalf.c */
+	DRIVER( vamphalfr1 )	/* vamphalf.c */
+	DRIVER( vamphalfk )	/* vamphalf.c */
+	DRIVER( dquizgo2 )	/* vamphalf.c */
+	DRIVER( misncrft )	/* vamphalf.c */
+	DRIVER( misncrfta )	/* vamphalf.c */
+	DRIVER( mrdig )	/* vamphalf.c */
+	DRIVER( dtfamily )	/* vamphalf.c */
+	DRIVER( finalgdr )	/* vamphalf.c */
+	DRIVER( mrkicker )	/* vamphalf.c */
+	DRIVER( mrkickera )	/* vamphalf.c */
+	DRIVER( toyland )	/* vamphalf.c */
+	DRIVER( wivernwg )	/* vamphalf.c */
+	DRIVER( wyvernwg )	/* vamphalf.c */
+	DRIVER( wyvernwga )	/* vamphalf.c */
+	DRIVER( aoh )	/* vamphalf.c */
+	DRIVER( boonggab )	/* vamphalf.c */
+	DRIVER( yorijori )	/* vamphalf.c */
+	DRIVER( linkypip )	/* eolith.c */
+	DRIVER( ironfort )	/* eolith.c */
+	DRIVER( ironfortc )	/* eolith.c */
+	DRIVER( hidnctch )	/* eolith.c */
+	DRIVER( hidnctcha )	/* eolith.c */
+	DRIVER( raccoon )	/* eolith.c */
+	DRIVER( puzzlekg )	/* eolith.c */
+	DRIVER( candy )	/* eolith.c */
+	DRIVER( hidctch2 )	/* eolith.c */
+	DRIVER( hidctch2a )	/* eolith.c */
+	DRIVER( hidnc2k )	/* eolith.c */
+	DRIVER( landbrk )	/* eolith.c */
+	DRIVER( landbrka )	/* eolith.c */
+	DRIVER( landbrkb )	/* eolith.c */
+	DRIVER( nhidctch )	/* eolith.c */
+	DRIVER( penfan )	/* eolith.c */
+	DRIVER( penfana )	/* eolith.c */
+	DRIVER( stealsee )	/* eolith.c */
+	DRIVER( hidctch3 )	/* eolith.c */
+	DRIVER( fort2b )	/* eolith.c */
+	DRIVER( fort2ba )	/* eolith.c */
+	DRIVER( klondkp )	/* eolith.c */
+	DRIVER( crazywar )	/* eolith.c */
+	DRIVER( mosaicf2 )	/* f32.c */
+	DRIVER( royalpk2 )	/* f32.c */
+	DRIVER( pasha2 )	/* pasha2.c */
+	DRIVER( dynabomb )	/* limenko.c */
+	DRIVER( legendoh )	/* limenko.c */
+	DRIVER( sb2003 )	/* limenko.c */
+	DRIVER( sb2003a )	/* limenko.c */
+	DRIVER( spotty )	/* limenko.c */
+	DRIVER( gstream )	/* gstream.c */
+	DRIVER( x2222 )	/* gstream.c */
+	DRIVER( x2222o )	/* gstream.c */
+	DRIVER( mjsenpu )	/* mjsenpu.c */
+	DRIVER( elfin )	/* dgpix.c */
+	DRIVER( jumpjump )	/* dgpix.c */
+	DRIVER( xfiles )	/* dgpix.c */
+	DRIVER( xfilesk )	/* dgpix.c */
+	DRIVER( kdynastg )	/* dgpix.c */
+	DRIVER( letsdnce )	/* dgpix.c */
+	DRIVER( btplay2k )	/* dgpix.c */
+	DRIVER( fmaniac2p )	/* dgpix.c */
+	DRIVER( fmaniac3 )	/* dgpix.c */
 	DRIVER( strvmstr )	/* (c) 1986 Enerdyne Technologies Inc */
 	DRIVER( dorachan )	/* (c) 1980 Craul Denshi */
 	DRIVER( ladyfrog )	/* (c) 1990 Mondial Games */
@@ -6959,4 +7066,10 @@ Other Sun games
 	DRIVER( buggyboy )	/* (c) 1985 Tatsumi */
 	DRIVER( buggyboyb )	/* (c) 1986 Tatsumi */
 	DRIVER( buggyboyjr )	/* (c) 1986 Tatsumi */
+
+ /* Para Amusements */
+ DRIVER( puzzlove ) /* (c) 1994 Para */
+ DRIVER( puzzlovek ) /* (c) 1994 Para (Korea) */
+ DRIVER( silvmil ) /* (c) 1995 Para */
+
 #endif	/* DRIVER_RECURSIVE */

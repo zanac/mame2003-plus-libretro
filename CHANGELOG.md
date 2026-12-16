@@ -9,6 +9,8 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 
 ## New games
 
+* 119
+* 3 On 3 Dunk Madness
 * 96 Flag Rally
 * 1943 - The Battle Of Midway Mark II
 * 19XX: The War Against Destiny (All Sets)
@@ -17,6 +19,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Action Fighter (Unprotected)
 * Action Hollywood
 * Adventure Canoe
+* Age Of Heroes - Silkroad 2 (v0.63 - 2001/02/07)
 * Air Attack
 * Air Rescue
 * Akka Arrh (prototype)
@@ -38,6 +41,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Bio-Hazard Battle (scrambled bootleg of Mega Drive version) - Romset `biohzdmb`
 * Bomb Kick
 * Boogie Wings
+* Boong-Ga Boong-Ga (Spank'em!)
 * Born To Fight
 * Botanic (English / Spanish set 1)
 * Bronx (Cycle Shooting bootleg)
@@ -48,6 +52,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Bullet (unprotected of FD1094 317-0041 set)" )
 * Cabal (World, Joystick version)
 * Calorie Kun vs Moguranian
+* Candy Candy
 * Center Court
 * Chain Reaction
 * Charlie Ninja
@@ -61,15 +66,18 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Cookie & Bibi
 * Cookie & Bibi 3
 * Command War - Super Special Battle & War Game (prototype)
+* Cool Minigame Collection
 * Cosmic Monsters II
 * Cotton (set 4, World) (unprotected of FD1094 317-0181a set)
 * Counter Run (Bootleg, Set 1)
 * Counter Run (Bootleg, Set 3)
+* Crazy War
 * Crossed Swords 2
 * Cute Fighter
 * Cycle Warriors
 * Daikaiju no Gyakushu
 * Danger Express (prototype)
+* Date Quiz Go Go Episode 2
 * Deathsmiles - Romset `deathsml`
 * Deathsmiles MegaBlack Label - Romset `dsmbl`
 * Deluxe 5
@@ -77,6 +85,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Deer Hunting
 * Deroon DeroDero 
 * Dice - The Dice Game
+* Diet Family
 * Diet Go Go
 * Digger (CVS)
 * DoDonPachi Dai-Fukkatsu (Ver 1.5 and 1.0) - Romsets `ddpdfk`, `ddpdfk10`
@@ -90,19 +99,29 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Dream World
 * Dunk shot all sets
 * Dyna Gear
+* Dynamite Bomber (Korea, Rev 1.5)
 * Eeekk!
+* Elfin
 * ESPGaluda
 * Espgaluda II (all sets) - Romsets `espgal2`, `espgal2a`, `espgal2b`
 * F1 Super Lap (World)
 * Fantasy Zone II - The Tears of Opa-Opa (System 16C version)
 * Fever SOS
+* Final Godori (Korea, version 2.20.5915)
 * Final Tetris
 * Fire Hawk
+* Fishing Maniac 2+
+* Fishing Maniac 3
 * FixEight (bootleg)
 * Flying Tiger
+* Fortress 2 Blue Arcade (World) (ver 1.01 / pcb ver 3.05)
 * Frog & Spiders (bootleg)
+* G-LOC Air Battle (World, Japan, US) and G-LOC R360 (World, Japan) - Romsets `gloc`, `glocj`, `glocu`, `glocr360`, `glocr360j`
+* G-Stream G2020
 * Gaia: The Last Choice Of Earth
 * Galactica - Batalha Espacial
+* Galaxy Force 2 - Romsets `gforce2`, `gforce2sd`, `gforce2ja`, `gforce2j`
+* Galactic Storm
 * Ghostlop
 * Gladmort (NeoGeo Final Release)
 * Glass (Ver 1.1, Break Edition, Checksum D419AB69, Version 1994) (censored, unprotected)
@@ -123,6 +142,9 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Head On Channel (Japan, Prototype)
 * Heavy Smash
 * Heavy Unit
+* Hidden Catch 2 (pcb ver 3.03) (Kor/Eng) (AT89c52 protected)
+* Hidden Catch 2000 (AT89c52 protected)
+* Hidden Catch 3 (ver 1.00 / pcb ver 3.05)
 * Hoops '96
 * Hypernoid
 * Hyper Crash
@@ -133,31 +155,40 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Inca * Mature *
 * Indian Battle
 * Invasion
+* Iron Fortress
 * Jammin (Atari Prototype)
 * Jingling Jiazu Genie 2000 - Romset `jingling`
 * Joe & Mac Returns
 * Jolly Jogger
+* Jump Jump
+* Jumping Break
 * Jurassic Park (Bootleg Of Megadrive Version)
 * Juezhan Tianhuang
 * Jump Kun
 * Kabuki-Z (World)
 * Ketsui: Kizuna Jigoku Tachi
 * Ketsui: Kizuna Jigoku Tachi - IKD 2007 Special Version
+* King of Dynast Gear (version 1.8)
+* KlonDike+
 * Knightmare
 * Knights Chance (NeoGeo)
 * Last Hope
 * Led Storm Rally 2011
+* Legend of Heroes
 * Lethal Enforcers
 * Line Of Fire
+* Linky Pipe
 * Mad Alien
 * Mad Ball V2.0 * Mature * - Romset `madballn`
 * Magic Purple
+* Mahjong Senpu
 * Manhattan (Deco Cassette)
 * Marble Madness II (prototype)
 * Master's Fury
 * Match It II * Mature *
 * Maze Invaders 
 * Megumi Rescue
+* Metal Freezer
 * Metal Slug 4
 * Metal Slug 5
 * Mighty Pang (All Sets)
@@ -169,7 +200,10 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * More More
 * Mortal Kombat 3 (scrambled bootleg of Mega Drive version) - Romset `mk3mdb` - 6 button pads
 * Mortal Race
+* Mosaic (F2 System)
 * Mouse Shooter GoGo
+* Mr. Dig
+* Mr. Kicker
 * Ms. Pacman Twin
 * Mrs. Dynamite
 * Muchi Muchi Pork! - Romset `mmpork`
@@ -177,6 +211,8 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Mushihime-Sama (all sets) - Romsets `mushisam`, `mushisama`, `mushisamb`
 * Mushihime-Sama Futari Black Label (all sets) - Romsets `futaribl`, `futariblj`
 * Mushihime-Sama Futari Ver 1.5 and 1.0 (all sets) - Romsets `futari15`, `futari15a`, `futari10`
+* New Cross Pang
+* New Hidden Catch (World) / New Tul Lin Gu Lim Chat Ki '98 (Korea) (pcb ver 3.02)
 * New Zero Team
 * Ninja Kazan
 * Oo Parts (Japan, Prototype)
@@ -188,7 +224,9 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Pack'n Bang Bang
 * Parallel Turn
 * Party Time: Gonta the Diver II / Ganbare! Gonta!! 2 * Mature *
+* Pasha Pasha 2
 * Passing Shot (Japan 2 players) 
+* Penfan Girls - Step1. Mild Mind
 * Penky
 * Photo Y2K 2
 * Pink Sweets: Ibara Sorekara (all sets) - Romsets `pinkswts`, `pinkswtsa`, `pinkswtsb`, `pinkswtsx`
@@ -196,7 +234,9 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Planet Probe
 * Pochi & Nyaa
 * Pocket Gal Deluxe * Mature *
+* Poosho Poosho
 * Power Balls
+* Power Drift (World and Japan revisions) - Romsets `pdrift`, `pdrifta`, `pdrifte`, `pdriftj`, `pdriftjb`, `pdriftja`; the link version `pdriftl` is not working (no cabinet link), as in current MAME
 * Power Instinct Legends
 * Power Instinct Matrimelee
 * Power Up Baseball
@@ -204,7 +244,9 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Puckman Pockimon Genie 2000 - Romset `puckpkmn` - the set of current MAME; the old `puckpkmn` set is now its clone `puckpkmnb`, as in current MAME
 * Puyo Puyo (World) - Romset `puyo`; the old `puyopuyo`, `puyopuya` and `puyopuyb` are now its clones `puyoj`, `puyoja` and `puyobl`, as in current MAME
 * Puzz Loop 2 (All Sets)
+* Puzz Love
 * Puzzle Break
+* Puzzle King (Dance & Puzzle)
 * Puzzle Star
 * Puzzle! Mushihime-Tama (all sets) - Romsets `mushitam`, `mushitama`
 * Puzzli 2
@@ -216,11 +258,13 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Raiden II
 * Raiden DX
 * Raiden II / Raiden DX New
+* Rail Chase (World, Japan) - Romsets `rchase`, `rchasej`, `rchasejb`
 * Recalhorn (prototype)
 * Revenger '84 (newer) - Romset `revngr84`; the older set `revenger` is a bad dump and stays not working
 * Riot
 * Rolling Crush
 * Round Up 5 - Super Delta Force
+* Royal Poker 2 (Network version 3.12)
 * Rumba Lumber
 * Samurai Shodown V
 * Samurai Shodown V Special
@@ -237,6 +281,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * SegaSonic Popcorn Shop (Rev B) - Romset `sonicpop` - the popcorn machine itself isn't emulated, as in current MAME
 * Sengoku 3
 * Shuihu Feng Yun Zhuan
+* Silver Millenium
 * Skater (Deco Cassette)
 * Skull Fang
 * Sky Robo / Tatakae! Big Fighter
@@ -244,6 +289,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Snow Brothers 3 - Magical Adventure
 * Snk Vs Capcom : Svc Chaos (MVS)
 * Snapper
+* Solitaire (version 2.5)
 * Sonic Boom
 * Sonic The Hedgehog 2 (Bootleg Of Megadrive Version)
 * Sonic The Hedgehog 3 (Bootleg Of Megadrive Version)
@@ -252,18 +298,23 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Space Launcher
 * Space Raider
 * Spectrum 2000 (Euro)
+* Spotty (Ver. 2.0.2)
 * Squash
 * Stack Columns (World) - Romset `stkclmns`; the old `stkclmns` (Japan) is now its clone `stkclmnsj`, as in current MAME
 * Stadium Cross (World, linkable) and (US) - Romsets `scrossa`, `scrossu`; `scross` now uses the ROM names of current MAME
 * Star Fire 2
+* Steal See
 * Steel Worker
 * Street Fighter III 3rd Strike: Fight for the Future (Widescreen 20220908, Bank Bank hack) - Romset `sfiii3ws`
 * Street Fighter Zero 3 Mix v0.32 (Zero800 hack, CPS2Turbo) - Romset `sfz3mix`, optional music samples `sfz3mix.zip`
+* Strike Fighter (World, Japan) - Romsets `strkfgtr`, `strkfgtrj`
 * Success Joe
 * Super Bishi Bashi Championship (ver JAA, 2 Players)
+* Super Bubble 2003 (World, Ver 1.0)
 * Super Bubble Bobble (Sun Mixing, Megadrive clone hardware)
 * Super Doubles Tennis (Deco Cassette)
 * Sunset Riders (scrambled bootleg of Mega Drive version) - Romset `srmdb`
+* Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)
 * Super Monaco GP
 * Super Rider
 * Super Street Fighter II - The New Challengers (scrambled bootleg of Mega Drive version) - Romset `ssf2mdb` - 6 button pads
@@ -290,6 +341,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Thunder Hoop
 * Title Fight
 * Touki Denshou -Angel Eyes
+* Toy Land Adventure
 * Trophy Hunting Bear & Moose
 * Turkey Hunting
 * Twin Cobra 2
@@ -312,10 +364,13 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Wheels Runner
 * Wing Force
 * Wing Shooting Championship
+* Wivern Wings
 * Wiz Warz
 * Wonderboy In Monsterland (English Virtual Console Version)
 * Woodpecker
 * World Cup Volley 95
+* Wyvern F0
+* X2222 (final debug?)
 * Xeno Crisis
 * Zero Team 2000
 * Zintrick
@@ -323,6 +378,24 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 
 ## New Clones
 
+* Bonze Adventure (World), (World, prototype, newer) and (World, prototype, older), Jigoku Meguri (Japan) - Romsets `bonzeadvo`, `bonzeadvp`, `bonzeadvp2`, `jigkmgria`; the US set is now `bonzeadvu`, as in current MAME
+* Cool Minigame Collection (Italy)
+* Fortress 2 Blue Arcade (Korea) (ver 1.00 / pcb ver 3.05)
+* Gongtit Jiucoi Iron Fortress (Hong Kong)
+* Hidden Catch (World) / Tul Lin Gu Lim Chat Ki '98 (Korea) (pcb ver 3.02)
+* Hidden Catch 2 (pcb ver 1.00) (Kor/Eng/Jpn/Chi)
+* Jumping Break (set 2)
+* Land Breaker (World) / Miss Tang Ja Ru Gi (Korea) (pcb ver 3.03) and (pcb ver 1.0) (AT89c52 protected)
+* Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128), (version 2.9 / 990108) and (version 1.05 / 981214)
+* New Cross Pang (set 2)
+* Operation Wolf (World, rev 2, set 1), (World, rev 2, set 2), (Japan, rev 2) and (Japan, SC) - Romsets `opwolf`, `opwolfa`, `opwolfj`, `opwolfjsc`; the old `opwolf` (US) is now `opwolfu`, as in current MAME
+* Penfan Girls - Step1. Mild Mind (set 2)
+* Puzzle Bang Bang (Korea, version 2.9 / 990108) and (Korea, version 2.8 / 990106)
+* Super Bubble 2003 (Asia, Ver 1.0)
+* Superman (US) and (Japan) - Romsets `supermanu`, `supermanj`
+* The X-Files (Censored, Korea)
+* Vamf x1/2 (Europe, version 1.0.0903), Vamp x1/2 (Korea, version 1.1.0908)
+* Volfied (World), (US) and (Japan) - Romsets `volfiedo`, `volfieduo`, `volfiedjo`
 * 800 Fathoms (older), Knock Out!! (bootleg, set 2 and set 3), Triple Punch (set 2) - Romsets `800fatha`, `knockoutb`, `knockoutc`, `triplepa`
 * Alien Storm (bootlegs of the 3 players and Japan sets) - Romsets `astorm3d`, `astormud`, `astormjd`
 * Asura Buster - Eternal Warriors (USA), (Japan, set 2) and (Japan) (ARCADIA review build) - Romsets `asurabus`, `asurabusja`, `asurabusjr`; the Japan set 1 is now `asurabusj`, as in current MAME
@@ -410,7 +483,9 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Ufo Senshi Yohko Chan (not encrypted)
 * Undercover Cops (Alpha Renewal Version)
 * World Cup Volley 95 Extra Version
+* Wyvern Wings (set 1) and (set 2)
 * X-men (6 Players ver UCB)
+* X2222 (5-level prototype)
 * Yosaku To Donbei (set 2)
 
 
@@ -503,6 +578,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Hacha Mecha Figher - Romsets `hachamf` and `hachamfb` - `hachamf` is playable but has remaining unemulated protection
 * Hang-On - Romset `hangon`
 * Hard Head 2 - Romset `hardhea2`
+* Hidden Catch (World) / Tul Lin Gu Lim Chat Ki '98 (Korea) (pcb ver 3.03) - Eolith driver (`eolith.c`) from current MAME
 * Highway Chase - Romset `chwy`
 * Hyper Duel - Romsets `hyprduel`, and `hyprdelj`
 * IGMO - Romset `igmo` color fixed
@@ -514,6 +590,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Kick - Romset `kick`
 * Kick'N Run- Romset `kicknrun`
 * Kozmik Kroozr - Romset `kroozr`
+* Land Breaker (World) / Miss Tang Ja Ru Gi (Korea) (pcb ver 3.02) - Eolith driver (`eolith.c`) from current MAME
 * Laser Ghost (World, US and Japan) - Romsets `lghost`, `lghostu`, `lghostj` - FD1094 encrypted 68000, Sega System 18, light guns
 * Legion (ver 2.03) - Romset `legion`
 * Macho Mouse - Romset `machomou` - colors fixed
@@ -579,6 +656,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Target Ball (Nude) - Romset `tgtball`
 * Task Force Harrier - Romsets `tharrier` and `tharierj`
 * The Dealer - Romset `dealer` - Epos Tristar 9000 board from current MAME
+* The X-Files - dgPIX driver (`dgpix.c`) from current MAME
 * Thunder Blade - Romsets `thndrbld` and `thndrbld1`
 * Thunder Dragon - Romset `tdragon` - Minor sound issues remaining
 * Thunder Strike - Romset `tstrike`
@@ -593,6 +671,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Two Tigers - Romset `twotiger`
 * Under Fire - Romset `undrfire`
 * U.S. Classic - Romset `usclssic` - colors fixed
+* Vamf x1/2 (Europe, version 1.1.0908) - `vamphalf.c` rewritten from current MAME
 * VS. Hot Smash - `hotsmash`
 * Wally wo Sagase! (rev A and B, 2 and 3 players) - Romsets `wwallyj`, `wwallyja`, `wwallyja3p` - FD1094 encrypted 68000, Sega System 18, trackballs
 * Wonder Boy in Monster Land (Japan New Ver.) - Romset `wbml`
@@ -862,6 +941,15 @@ Notes on this option:
 
 
 ## Misc Changes
+* Hyperstone CPU core: the MAME 0.145 core (as current MAME), with the E1-16T, GMS30C2116, E1-32T, E1-32N, E1-32XN, E1-32XT and E1-32XS variants; taken delayed branches take 2 cycles, as in current MAME
+* `vamphalf.c` rewritten from current MAME: the SemiCom, F2 System, Omega System, Sun, Unico and Taff System Hyperstone games (YM2151/OKI and QS1000 boards); Raccoon World is now `raccoon`, in `eolith.c`, as in current MAME
+* QS1000 wavetable sound (`sndhrdw/qs1000.c`, from current MAME) and an I8052 variant of the 8051 CPU core (256 bytes of internal RAM, timer 2); 8051 core fixes: timer 1 auto-reload overflows, serial receiver, SMOD divider as in current MAME
+* The other Hyperstone drivers of current MAME: `eolith.c` (KlonDike+ from `eolith16.cpp`, Crazy War from `vegaeo.cpp`), `f32.c`, `pasha2.c`, `limenko.c`, `gstream.c` and `mjsenpu.c`; Hyperstone E1-16XT, GMS30C2132 and GMS30C2232 variants; the QS1000 program ROM bank size is set by the driver (0x10000 on the Eolith Vega and Limenko boards)
+* Hyperstone games faster, with the same results: the CPU core expands the opcode handlers into a single dispatch switch and fetches opcodes through a window; idle and wait loop skipping (Royal Poker 2, New Cross Pang set 2, Yori Jori Kuk Kuk, King of Dynast Gear, Elfin, The X-Files, the Limenko and G-Stream boards); the QS1000 only mixes the playing channels; the KS0164 fetches its program directly; faster drawing in `vamphalf.c`, `gstream.c`, `limenko.c` and on Crazy War
+* KS0164 sound chip and its CPU core (`cpu/ks0164`, from current MAME), Intel 28F320J5 flash emulation for the dgPIX games
+* Taito C-Chip: the real uPD78C11 MCU (`machine/taitocchip.c`, as in current MAME, internal ROM in `cchip.zip` plus the game's C-Chip EPROM) replaces the C-Chip simulations of Operation Wolf, Rainbow Islands and Rainbow Islands Extra, Bonze Adventure, Volfied and Superman; the uPD7810 CPU core gets the A/D converter of current MAME (used by the C-Chip for the second player inputs); Rainbow Islands is now `rbisland`, `rbislando` and `rbislande`, as in current MAME
+* Operation Wolf and Operation Bear: the two TC0060DCA programmable volume controls of the sound board (sample and master volumes, curve as in current MAME) and the YM2151/MSM5205 mix of current MAME, so the overall volume now matches MAME (it was about 33% louder)
+* Sega Y-Board: new driver (`drivers/segaybd.c`, as in current MAME, sets and ROM names of current MAME), with the Y-Board sprite planes (the 16B front plane and the indirected back plane) and the rotation layer added to `vidhrdw/segaic16.c`; three 68000s, Z80 with YM2151 and SegaPCM, analog sticks, pedals and the Rail Chase light guns
 * Save states (RunAhead, netplay) of the Galaxian/Scramble/Frogger hardware: Galaxian video (stars, flip, banks, background), the 7474 flip-flops, the Scramble sound RAM and timer, the RC filters of the sound streams, the global sound enable
 * Sega System 18: all the games on the 315-5195 memory mapper, the segaic16 video and the VDP layer as in current MAME (171-5874, 171-5987 and Shadow Dancer ROM boards, FD1094 sets, Laser Ghost light guns, Wally wo Sagase! trackballs); the old `astorm` and `astorm2p` are now `astormj` and `astorm`
 * Sega Mega Drive VDP (315-5313): now a module of its own (`vidhrdw/segavdp.c`), started with its own configuration by System C/C2, Mega-Tech, Mega Play, the Mega Drive bootlegs and System 18, so a change for one board no longer reaches the others; a game loaded after a Mega Play game in the same session no longer inherits its interrupt mode (e.g. Columns attract out of sync), and the VDP window position and VBLANK flag are in the save states
@@ -1289,4 +1377,11 @@ could crash on the score calc between levels is sorted [amadvance, arcadez]
 * Added support for the hvyunit.c driver ported across from my xbox project [arcadez, mistydreams, vanni and claude]
 * Added Sky Robo / Tatakae! Big Fighter to armedf.c and hooked it up to the new mcs51 cpu
 [arcadez, grant2258, AdvanceMAME, Zanac]
-* Ported a driver for Atari's Akka Arrh across from AdvanceMAME [arcadez, AdvanceMAME]
+* Ported a driver for Atari's Akka Arrh across from AdvanceMAME [arcadez]
+* Added support for 3 On 3 Dunk Madness to the infuku.c driver [arcadez]
+* Ported the wyvernfo.c driver across from AdvanceMAME [arcadez]
+* Ported the galastrm.c driver across from AdvanceMAME [arcadez, vanni and claude]
+* Ported the metlfrzr.c driver across from AdvanceMAME [arcadez, grant2258]
+* Ported the silvmil.c driver across from AdvanceMAME [arcadez]
+* Added Support for Coreland / Sega's 119 to the galaxian driver [arcadez, vanni and claude]
+* Hooked up the proper M68705 MCU for the Arkanoid sets [arcadez, grant2258]
