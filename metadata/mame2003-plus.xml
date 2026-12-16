@@ -117026,7 +117026,7 @@
 		<rom name="p03.b16" size="131072" crc="eff14c40" sha1="8fdda1fb859546c16f940e51f7e126768205154c" region="cpu1" offset="1"/>
 		<rom name="p04.b17" size="131072" crc="6991483a" sha1="c8d868ef1f87655c37f0b1efdbb71cd26918f270" region="cpu1" offset="0"/>
 		<rom name="p02.b5" size="65536" crc="c5a03186" sha1="42561ab36e6d7a43828d3094e64bd1229ab893ba" region="cpu2" offset="0"/>
-		<rom name="protdata.bin" size="512" crc="5b27adb6" sha1="a0821093d8c73765ff15767bdfc0afa95aa1371d" region="user1" offset="0"/>
+		<rom name="87c51fa.bin" size="8192" crc="a30312f3" sha1="e61a89b4ed9555252fc1a64c50d345085f7674c7" region="cpu3" offset="0"/>
 		<rom name="p01.c1" size="131072" crc="18c06829" sha1="46b180319ed33abeaba70d2cc61f17639e59bfdb" region="sound1" offset="0"/>
 		<rom name="p06srom5.bin" size="262144" crc="3d2cbb0d" sha1="bc80be594a40989e3c23539fc2021de65a2444c5" region="gfx1" offset="1"/>
 		<rom name="p07srom6.bin" size="262144" crc="0207949c" sha1="84b4dcd27fe89a5350b6642ef99719bb85514174" region="gfx1" offset="0"/>
@@ -117036,64 +117036,69 @@
 		<rom name="p11uor4.bin" size="131072" crc="9c511d98" sha1="6615cbb125bd1e1b4da400ec4c4a0f4df8f6fa75" region="gfx2" dispose="yes" offset="40001"/>
 		<chip type="cpu" name="68000" clock="15000000"/>
 		<chip type="cpu" name="Z80" clock="3750000"/>
+		<chip type="cpu" name="I8052" clock="1250000"/>
 		<chip type="audio" name="YM2151" clock="3750000"/>
 		<chip type="audio" name="MSM6295" clock="7757"/>
 		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="60.000000"/>
 		<sound channels="2"/>
 		<input players="2" control="joy8way" buttons="2" coins="2"/>
-		<dipswitch name="Coin A">
-			<dipvalue name="3 Coins/1 Credit"/>
-			<dipvalue name="2 Coins/1 Credit"/>
-			<dipvalue name="1 Coin/1 Credit" default="yes"/>
-			<dipvalue name="1 Coin/2 Credits"/>
-			<dipvalue name="1 Coin/3 Credits"/>
-			<dipvalue name="1 Coin/4 Credits"/>
-			<dipvalue name="1 Coin/5 Credits"/>
-			<dipvalue name="1 Coin/6 Credits"/>
-		</dipswitch>
-		<dipswitch name="Coin B">
-			<dipvalue name="3 Coins/1 Credit"/>
-			<dipvalue name="2 Coins/1 Credit"/>
-			<dipvalue name="1 Coin/1 Credit" default="yes"/>
-			<dipvalue name="1 Coin/2 Credits"/>
-			<dipvalue name="1 Coin/3 Credits"/>
-			<dipvalue name="1 Coin/4 Credits"/>
-			<dipvalue name="1 Coin/5 Credits"/>
-			<dipvalue name="1 Coin/6 Credits"/>
-		</dipswitch>
-		<dipswitch name="Flip Screen">
-			<dipvalue name="Off" default="yes"/>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="2 Coins to Start, 1 to Continue">
-			<dipvalue name="Off" default="yes"/>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Lives">
-			<dipvalue name="1"/>
-			<dipvalue name="2"/>
-			<dipvalue name="3" default="yes"/>
-			<dipvalue name="4"/>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Service Mode">
 		</dipswitch>
 		<dipswitch name="Difficulty">
 			<dipvalue name="Easy"/>
 			<dipvalue name="Normal" default="yes"/>
 			<dipvalue name="Hard"/>
-			<dipvalue name="Hardest"/>
+			<dipvalue name="Very Hard"/>
 		</dipswitch>
-		<dipswitch name="Unused">
+		<dipswitch name="Coinage">
+			<dipvalue name="5 Coins/1 Credit"/>
+			<dipvalue name="4 Coins/1 Credit"/>
+			<dipvalue name="3 Coins/1 Credit"/>
+			<dipvalue name="2 Coins/1 Credit"/>
+			<dipvalue name="1 Coin/1 Credit" default="yes"/>
+			<dipvalue name="2 Coins/3 Credits"/>
+			<dipvalue name="1 Coin/2 Credits"/>
+			<dipvalue name="1 Coin/3 Credits"/>
+		</dipswitch>
+		<dipswitch name="Unknown">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unused">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Allow Continue">
-			<dipvalue name="No"/>
-			<dipvalue name="Yes" default="yes"/>
-		</dipswitch>
-		<dipswitch name="Service Mode">
+		<dipswitch name="Demo Sounds">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
 		</dipswitch>
 		<driver status="good" color="good" sound="good" graphic="good" palettesize="1024"/>
 	</game>
@@ -117260,7 +117265,7 @@
 		<rom name="ub18.bin" size="262144" crc="b183852a" sha1="fd50c6d91dba64b936ac367e5e5235d09ed60fdd" region="cpu1" offset="1"/>
 		<rom name="ub17.bin" size="262144" crc="ecdb45ca" sha1="03eb2d27ae4de25aa15477135d3b4de8b3b7f7f0" region="cpu1" offset="0"/>
 		<rom name="ub5.bin" size="65536" crc="30c2171d" sha1="3954e286d57b955af6ba9b1a0b49c442d7f295ae" region="cpu2" offset="0"/>
-		<rom name="protdata.bin" size="512" crc="0bd39834" sha1="2860c2b7fcb74546afde11a59d4b359612ab6e68" region="user1" offset="0"/>
+		<rom name="p87c52ebpn.bin" size="8192" crc="0d6b4918" sha1="cfa2c035ef214a4097df12f868b13d4d10f00d0b" region="cpu3" offset="0"/>
 		<rom name="uc1.bin" size="262144" crc="f3f57abd" sha1="601dc669020ef9156fa221e768be9b88454e3f55" region="sound1" offset="0"/>
 		<rom name="srom5.bin" size="524288" crc="836608b8" sha1="7aa624274efee0a7affb6a1a417752b5ce116c04" region="gfx1" offset="1"/>
 		<rom name="srom6.bin" size="524288" crc="31d5715d" sha1="32612464124290b273c4b1a8b571291f9aeff01c" region="gfx1" offset="0"/>
@@ -117270,6 +117275,7 @@
 		<rom name="uor4.bin" size="524288" crc="6f377530" sha1="1367987e3af0baa8e22f09d1b40ad838f33371bc" region="gfx2" dispose="yes" offset="100001"/>
 		<chip type="cpu" name="68000" clock="15000000"/>
 		<chip type="cpu" name="Z80" clock="3750000"/>
+		<chip type="cpu" name="I8052" clock="1250000"/>
 		<chip type="audio" name="YM2151" clock="3750000"/>
 		<chip type="audio" name="MSM6295" clock="7757"/>
 		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="60.000000"/>
@@ -244652,19 +244658,20 @@
 		<description>Jump Kids</description>
 		<year>1993</year>
 		<manufacturer>Comad</manufacturer>
-		<rom name="23.15c" size="262144" crc="6ba11e91" sha1="9f83ef79beb97af1625e7b46858d6f0681dafb23" region="cpu1" offset="0"/>
-		<rom name="24.16c" size="262144" crc="5795d98b" sha1="d1435f0b79a4fa45770c56b91f078c1885fbd048" region="cpu1" offset="1"/>
-		<rom name="23.3c" size="65536" crc="d7dbbd8c" sha1="3fbbd0c205ddc8aa8c14cc8f482dbe27d4a909c4" region="cpu2" status="baddump" offset="0"/>
-		<rom name="30.15j" size="262144" crc="44b9a089" sha1="b6f99b0b597d540b375616dad4354fc9dbb75a21" region="gfx1" dispose="yes" offset="0"/>
-		<rom name="29.13j" size="262144" crc="3f98ec69" sha1="f09a62d9bd7ab7681436a1f2f450565573927165" region="gfx1" dispose="yes" offset="1"/>
-		<rom name="25.1g" size="262144" crc="176ae857" sha1="e3178d2a15452a36eb94caf5e5ff3a561783a5f4" region="gfx2" dispose="yes" offset="0"/>
-		<rom name="28.1l" size="262144" crc="dc35c5a0" sha1="854429261151c58b94542e9ca51b0807e8bc1f5f" region="gfx2" status="baddump" dispose="yes" offset="1"/>
-		<rom name="26.2g" size="262144" crc="e8b34980" sha1="edbf5517c6c9c9c3344d11eabb4a58da87386725" region="gfx2" dispose="yes" offset="80000"/>
-		<rom name="27.1j" size="262144" crc="3918dda3" sha1="9409b5a5dc4c44c1ddcb77278541d012b5d8e052" region="gfx2" dispose="yes" offset="80001"/>
-		<rom name="21.1c" size="524288" crc="e5094f75" sha1="578f32d4e4212c6cfdef186c2a6dc1d9408e8dfc" region="user1" offset="0"/>
-		<rom name="22.2c" size="131072" crc="fae44fbf" sha1="142215ccca9e405232afbfc95527e13cc5b8296e" region="sound1" offset="0"/>
-		<chip type="cpu" name="68000" clock="14000000"/>
-		<chip type="audio" name="MSM6295" clock="7757"/>
+		<rom name="23-ic29.15c" size="262144" crc="6ba11e91" sha1="9f83ef79beb97af1625e7b46858d6f0681dafb23" region="cpu1" offset="0"/>
+		<rom name="24-ic30.17c" size="262144" crc="5795d98b" sha1="d1435f0b79a4fa45770c56b91f078c1885fbd048" region="cpu1" offset="1"/>
+		<rom name="22-ic19.3c" size="32768" crc="bd619530" sha1="b4c050012b0f1c31877b3d489a68389be93cc82c" region="cpu2" offset="0"/>
+		<rom name="30-ic125.15j" size="262144" crc="44b9a089" sha1="b6f99b0b597d540b375616dad4354fc9dbb75a21" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="29-ic124.13j" size="262144" crc="3f98ec69" sha1="f09a62d9bd7ab7681436a1f2f450565573927165" region="gfx1" dispose="yes" offset="1"/>
+		<rom name="25-ic69.1g" size="262144" crc="176ae857" sha1="e3178d2a15452a36eb94caf5e5ff3a561783a5f4" region="gfx2" dispose="yes" offset="0"/>
+		<rom name="28-ic131.1l" size="262144" crc="ed837757" sha1="27a35e47e1b627270f4b0e4319ec330a6cad5ed1" region="gfx2" dispose="yes" offset="1"/>
+		<rom name="26-ic70.2g" size="262144" crc="e8b34980" sha1="edbf5517c6c9c9c3344d11eabb4a58da87386725" region="gfx2" dispose="yes" offset="80000"/>
+		<rom name="27-ic100.1j" size="262144" crc="3918dda3" sha1="9409b5a5dc4c44c1ddcb77278541d012b5d8e052" region="gfx2" dispose="yes" offset="80001"/>
+		<rom name="21-ic17.1c" size="524288" crc="e5094f75" sha1="578f32d4e4212c6cfdef186c2a6dc1d9408e8dfc" region="sound2" offset="0"/>
+		<rom name="ic18.2c" size="131072" crc="a63736c3" sha1="fca413c04026ecb60a6025a117fea2b5404ac058" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="12000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="4000000"/>
+		<chip type="audio" name="MSM6295" clock="7575"/>
 		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="60.000000"/>
 		<sound channels="1"/>
 		<input players="2" control="joy8way" buttons="2" coins="2"/>
@@ -244724,7 +244731,7 @@
 			<dipvalue name="Off"/>
 			<dipvalue name="On" default="yes"/>
 		</dipswitch>
-		<driver status="good" color="good" sound="preliminary" graphic="good" palettesize="1024"/>
+		<driver status="good" color="good" sound="good" graphic="good" palettesize="1024"/>
 	</game>
 	<game name="fncywld" sourcefile="tumblep.c">
 		<description>Fancy World - Earth of Crisis</description>
