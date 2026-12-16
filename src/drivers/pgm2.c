@@ -1,0 +1,1476 @@
+/***************************************************************************
+
+  IGS PolyGame Master 2 (PGM2)
+
+  From current MAME (pgm2.cpp, pgm2_v.cpp: David Haywood, Xing Xing,
+  Andreas Naive, MetalliC), with the cpu, memory and video interfaces of
+  this version. The video is in this file too.
+
+  Hardware:
+    IGS036   main CPU: an ARM9 (ARMv5TE, close to an ARM946E-S with the
+             Atmel AT91 peripherals) with a 16KB internal ROM, which
+             differs per game and per region. It also decrypts the
+             external program ROM with a key sent by the internal ROM.
+    IGS037   video: sprites with a 1bpp mask and 6bpp colour data, zoom,
+             a 32x32 background layer with line scroll, an 8x8 text layer
+    YMZ774   sound
+    R5F21256 MCU on the main board for the IC card readers (simulated)
+
+  The games boot from the internal ROM, which uploads the decryption key
+  of the external program and the key of the sprite mask data.
+
+  Not emulated: the IC cards (the games run without one), the sound.
+
+***************************************************************************/
+
+#include "driver.h"
+#include "state.h"
+#include "vidhrdw/generic.h"
+#include "cpu/arm7/arm7.h"
+#include "machine/igs036crypt.h"
+
+static data32_t *pgm2_sram;
+static data32_t *pgm2_mainram;
+static data32_t *pgm2_romboard_ram;		/* ddpdojt: RAM in place of the first 2MB of the program */
+static data32_t *pgm2_sp_videoram;
+static data32_t *pgm2_bg_videoram;
+static data32_t *pgm2_fg_videoram;
+static data32_t *pgm2_sp_zoom;
+static data32_t pgm2_lineram[0x400 / 4];
+static data32_t *pgm2_sp_paletteram;
+static data32_t *pgm2_bg_paletteram;
+static data32_t *pgm2_tx_paletteram;
+static data32_t pgm2_vidregs[0x40 / 4];
+
+static data32_t *pgm2_mainrom;			/* external program, 32-bit words in host order */
+static UINT32 pgm2_mainrom_size;
+static data32_t *pgm2_encrypted_copy;
+
+static UINT8 pgm2_encryption_table[0x100];
+static UINT8 pgm2_has_decrypted;
+static UINT32 pgm2_spritekey;
+static UINT32 pgm2_realspritekey;
+
+static UINT8 pgm2_shareram[0x100];
+static UINT16 pgm2_share_bank;
+static UINT32 pgm2_mcu_regs[8];
+static UINT32 pgm2_mcu_result0;
+static UINT32 pgm2_mcu_result1;
+static UINT8 pgm2_mcu_last_cmd;
+static void *pgm2_mcu_timer;
+
+/* palette: sprites 0x0000-0x0fff, background 0x1000-0x17ff, text 0x1800-0x19ff */
+#define PGM2_SP_PALBASE		0x0000
+#define PGM2_BG_PALBASE		0x1000
+#define PGM2_TX_PALBASE		0x1800
+
+/***************************************************************************
+
+  Atmel ARM AIC (Advanced Interrupt Controller), inside the IGS036
+
+  As in current MAME (atmel_arm_aic.cpp): no FIQ output, no protect mode.
+
+***************************************************************************/
+
+static UINT32 aic_irqs_enabled;
+static UINT32 aic_irqs_pending;
+static UINT32 aic_current_irq_vector;
+static UINT32 aic_current_firq_vector;
+static UINT32 aic_status;
+static UINT32 aic_core_status;
+static UINT32 aic_spurious_vector;
+static UINT32 aic_debug;
+static UINT32 aic_fast_irqs;
+static INT32 aic_lvlidx;
+static INT32 aic_level_stack[9];
+static UINT32 aic_smr[32];
+static UINT32 aic_svr[32];
+
+static int aic_highest_bit(UINT32 mask)
+{
+	int idx = 31;
+
+	while (!(mask & 0x80000000))
+	{
+		mask <<= 1;
+		idx--;
+	}
+	return idx;
+}
+
+static void aic_set_lines(void)
+{
+	cpu_set_irq_line(0, ARM7_IRQ_LINE, (aic_core_status & ~aic_debug & 2) ? ASSERT_LINE : CLEAR_LINE);
+}
+
+static void aic_check_irqs(void)
+{
+	UINT32 mask = aic_irqs_enabled & aic_irqs_pending & ~aic_fast_irqs;
+
+	aic_core_status = 0;
+
+	if (mask)
+	{
+		/* check if we have pending interrupt with level more than current */
+		int pri = aic_level_stack[aic_lvlidx];
+		do
+		{
+			int idx = aic_highest_bit(mask);
+			if ((int)(aic_smr[idx] & 7) > pri)
+			{
+				aic_core_status |= 2;
+				break;
+			}
+			mask ^= 1 << idx;
+		} while (mask);
+	}
+
+	if (aic_irqs_enabled & aic_irqs_pending & aic_fast_irqs)
+		aic_core_status |= 1;
+
+	aic_set_lines();
+}
+
+static void aic_set_irq(int line, int state)
+{
+	if (state == ASSERT_LINE)
+		aic_irqs_pending |= 1 << line;
+	else if (aic_smr[line] & 0x40)
+		aic_irqs_pending &= ~(1 << line);
+
+	aic_check_irqs();
+}
+
+static UINT32 aic_irq_vector_r(void)
+{
+	UINT32 mask = aic_irqs_enabled & aic_irqs_pending & ~aic_fast_irqs;
+
+	aic_current_irq_vector = aic_spurious_vector;
+	if (mask)
+	{
+		/* looking for highest level pending interrupt, bigger than current */
+		int pri = aic_level_stack[aic_lvlidx];
+		int midx = -1;
+		do
+		{
+			int idx = aic_highest_bit(mask);
+			if ((int)(aic_smr[idx] & 7) >= pri)
+			{
+				midx = idx;
+				pri = aic_smr[idx] & 7;
+			}
+			mask ^= 1 << idx;
+		} while (mask);
+
+		if (midx > 0)
+		{
+			aic_status = midx;
+			aic_current_irq_vector = aic_svr[midx];
+			aic_level_stack[++aic_lvlidx] = aic_smr[midx] & 7;
+			if (aic_smr[midx] & 0x20)	/* auto clear pending if edge trigger mode */
+				aic_irqs_pending ^= 1 << midx;
+		}
+	}
+
+	aic_core_status &= ~2;
+	aic_set_lines();
+	return aic_current_irq_vector;
+}
+
+static READ32_HANDLER( aic_r )
+{
+	if (offset < 0x80 / 4)
+		return aic_smr[offset];
+	if (offset < 0x100 / 4)
+		return aic_svr[offset - 0x80 / 4];
+
+	switch (offset * 4)
+	{
+		case 0x100:	return aic_irq_vector_r();
+		case 0x104:
+			aic_current_firq_vector = (aic_irqs_enabled & aic_irqs_pending & aic_fast_irqs) ? aic_svr[0] : aic_spurious_vector;
+			return aic_current_firq_vector;
+		case 0x108:	return aic_status;
+		case 0x10c:	return aic_irqs_pending;
+		case 0x110:	return aic_irqs_enabled;
+		case 0x114:	return aic_core_status;
+		case 0x148:	return aic_fast_irqs;
+	}
+	return 0;
+}
+
+static WRITE32_HANDLER( aic_w )
+{
+	if (offset < 0x80 / 4)
+	{
+		COMBINE_DATA(&aic_smr[offset]);
+		return;
+	}
+	if (offset < 0x100 / 4)
+	{
+		COMBINE_DATA(&aic_svr[offset - 0x80 / 4]);
+		return;
+	}
+
+	data &= ~mem_mask;
+	switch (offset * 4)
+	{
+		case 0x120:	aic_irqs_enabled |= data; aic_check_irqs(); break;
+		case 0x124:	aic_irqs_enabled &= ~data; aic_check_irqs(); break;
+		case 0x128:	aic_irqs_pending &= ~data; aic_check_irqs(); break;
+		case 0x12c:	aic_irqs_pending |= data; aic_check_irqs(); break;
+		case 0x130:	/* end of interrupt */
+			aic_status = 0;
+			if (aic_lvlidx)
+				--aic_lvlidx;
+			aic_check_irqs();
+			break;
+		case 0x134:	aic_spurious_vector = (aic_spurious_vector & mem_mask) | data; break;
+		case 0x138:	aic_debug = (aic_debug & mem_mask) | data; aic_check_irqs(); break;
+		case 0x140:	aic_fast_irqs |= data; aic_check_irqs(); break;
+		case 0x144:	aic_fast_irqs &= ~data | 1; aic_check_irqs(); break;
+	}
+}
+
+static void aic_reset(void)
+{
+	aic_irqs_enabled = 0;
+	aic_irqs_pending = 0;
+	aic_current_irq_vector = 0;
+	aic_current_firq_vector = 0;
+	aic_status = 0;
+	aic_core_status = 0;
+	aic_spurious_vector = 0;
+	aic_debug = 0;
+	aic_fast_irqs = 1;
+	aic_lvlidx = 0;
+	memset(aic_smr, 0, sizeof(aic_smr));
+	memset(aic_svr, 0, sizeof(aic_svr));
+	memset(aic_level_stack, 0, sizeof(aic_level_stack));
+	aic_level_stack[0] = -1;
+}
+
+static void aic_register_state(void)
+{
+	state_save_register_UINT32("arm_aic", 0, "irqs_enabled", &aic_irqs_enabled, 1);
+	state_save_register_UINT32("arm_aic", 0, "irqs_pending", &aic_irqs_pending, 1);
+	state_save_register_UINT32("arm_aic", 0, "current_irq_vector", &aic_current_irq_vector, 1);
+	state_save_register_UINT32("arm_aic", 0, "current_firq_vector", &aic_current_firq_vector, 1);
+	state_save_register_UINT32("arm_aic", 0, "status", &aic_status, 1);
+	state_save_register_UINT32("arm_aic", 0, "core_status", &aic_core_status, 1);
+	state_save_register_UINT32("arm_aic", 0, "spurious_vector", &aic_spurious_vector, 1);
+	state_save_register_UINT32("arm_aic", 0, "debug", &aic_debug, 1);
+	state_save_register_UINT32("arm_aic", 0, "fast_irqs", &aic_fast_irqs, 1);
+	state_save_register_INT32("arm_aic", 0, "lvlidx", &aic_lvlidx, 1);
+	state_save_register_INT32("arm_aic", 0, "level_stack", aic_level_stack, 9);
+	state_save_register_UINT32("arm_aic", 0, "smr", aic_smr, 32);
+	state_save_register_UINT32("arm_aic", 0, "svr", aic_svr, 32);
+}
+
+/***************************************************************************
+
+  Video
+
+***************************************************************************/
+
+static struct tilemap *pgm2_fg_tilemap;
+static struct tilemap *pgm2_bg_tilemap;
+static UINT16 *pgm2_sprite_bitmap;		/* 512 x 256, 0x8000 = no sprite pixel */
+static UINT8 *pgm2_sprites_mask;
+static UINT8 *pgm2_sprites_colour;
+static UINT32 pgm2_sprites_mask_mask;
+static UINT32 pgm2_sprites_colour_mask;
+static struct rectangle pgm2_spr_clip;
+
+#define PGM2_SPRITE_PIXEL(palette_offset, rx, ry, pal) \
+	if ((rx) >= pgm2_spr_clip.min_x && (rx) <= pgm2_spr_clip.max_x && (ry) >= pgm2_spr_clip.min_y && (ry) <= pgm2_spr_clip.max_y) \
+		pgm2_sprite_bitmap[((ry) << 9) + (rx)] = (pgm2_sprites_colour[palette_offset] & 0x3f) + ((pal) * 0x40);
+
+static UINT32 pgm2_popcount(UINT32 v)
+{
+	v = v - ((v >> 1) & 0x55555555);
+	v = (v & 0x33333333) + ((v >> 2) & 0x33333333);
+	return (((v + (v >> 4)) & 0x0f0f0f0f) * 0x01010101) >> 24;
+}
+
+static void pgm2_draw_sprite_chunk(UINT32 *palette_offset, int x, int realy, UINT16 pal, UINT32 maskdata,
+		UINT32 zoomx_bits, int repeats, int *realxdraw, int realdraw_inc, int palette_inc)
+{
+	int xchunk, i;
+	UINT32 poffs = *palette_offset;
+	int rxd = *realxdraw;
+
+	for (xchunk = 0; xchunk < 32; xchunk++)
+	{
+		int pix, xzoombit;
+
+		if (palette_inc == -1)
+		{
+			pix = (maskdata >> xchunk) & 1;
+			xzoombit = (zoomx_bits >> xchunk) & 1;
+		}
+		else
+		{
+			pix = (maskdata >> (31 - xchunk)) & 1;
+			xzoombit = (zoomx_bits >> (31 - xchunk)) & 1;
+		}
+
+		if (pix)
+		{
+			if (repeats != 0)	/* grow */
+			{
+				/* draw it the base number of times */
+				for (i = 0; i < repeats; i++)
+				{
+					PGM2_SPRITE_PIXEL(poffs, x + rxd, realy, pal)
+					rxd += realdraw_inc;
+				}
+
+				/* draw it again if zoom bit is set */
+				if (xzoombit)
+				{
+					PGM2_SPRITE_PIXEL(poffs, x + rxd, realy, pal)
+					rxd += realdraw_inc;
+				}
+			}
+			else	/* shrink */
+			{
+				if (xzoombit)
+				{
+					PGM2_SPRITE_PIXEL(poffs, x + rxd, realy, pal)
+					rxd += realdraw_inc;
+				}
+			}
+			poffs = (poffs + palette_inc) & pgm2_sprites_colour_mask;
+		}
+		else
+		{
+			rxd += realdraw_inc * repeats;
+			if (xzoombit)
+				rxd += realdraw_inc;
+		}
+	}
+
+	*palette_offset = poffs;
+	*realxdraw = rxd;
+}
+
+static void pgm2_draw_sprite_line(UINT32 *mask_offset, UINT32 *palette_offset, int x, int realy,
+		int flipx, int reverse, int sizex, UINT16 pal, int draw, UINT32 zoomx_bits, int xrepeats)
+{
+	int realxdraw = 0;
+	int xdraw;
+
+	if (flipx ^ reverse)
+		realxdraw = (pgm2_popcount(zoomx_bits) * sizex) - 1;
+
+	for (xdraw = 0; xdraw < sizex; xdraw++)
+	{
+		const UINT8 *m = &pgm2_sprites_mask[*mask_offset];
+		UINT32 maskdata = ((UINT32)m[0] << 24) | (m[1] << 16) | (m[2] << 8) | m[3];
+
+		maskdata ^= pgm2_realspritekey;
+
+		if (reverse)
+			*mask_offset -= 4;
+		else
+			*mask_offset += 4;
+		*mask_offset &= pgm2_sprites_mask_mask;
+
+		if (draw && maskdata)
+		{
+			if (!flipx)
+			{
+				if (!reverse) pgm2_draw_sprite_chunk(palette_offset, x, realy, pal, maskdata, zoomx_bits, xrepeats, &realxdraw, 1, 1);
+				else pgm2_draw_sprite_chunk(palette_offset, x, realy, pal, maskdata, zoomx_bits, xrepeats, &realxdraw, -1, -1);
+			}
+			else
+			{
+				if (!reverse) pgm2_draw_sprite_chunk(palette_offset, x, realy, pal, maskdata, zoomx_bits, xrepeats, &realxdraw, -1, 1);
+				else pgm2_draw_sprite_chunk(palette_offset, x, realy, pal, maskdata, zoomx_bits, xrepeats, &realxdraw, 1, -1);
+			}
+		}
+		else if (draw)
+		{
+			/* an empty chunk only moves the draw position */
+			int step = (flipx ^ reverse) ? -1 : 1;
+			realxdraw += step * (32 * xrepeats + (int)pgm2_popcount(zoomx_bits));
+		}
+		else
+		{
+			/* skipped line: only step over its colour data */
+			if (!reverse)
+				*palette_offset += pgm2_popcount(maskdata);
+			else
+				*palette_offset -= pgm2_popcount(maskdata);
+			*palette_offset &= pgm2_sprites_colour_mask;
+		}
+	}
+}
+
+/* the sprites are drawn to their own bitmap at the start of the vblank */
+static void pgm2_draw_sprites(void)
+{
+	int endoflist = -1;
+	int i, y;
+
+	pgm2_spr_clip = Machine->visible_area;
+
+	for (y = pgm2_spr_clip.min_y; y <= pgm2_spr_clip.max_y; y++)
+	{
+		UINT16 *dst = &pgm2_sprite_bitmap[(y << 9) + pgm2_spr_clip.min_x];
+		for (i = pgm2_spr_clip.min_x; i <= pgm2_spr_clip.max_x; i++)
+			*dst++ = 0x8000;
+	}
+
+	for (i = 0; i < 0x2000 / 4; i += 4)
+	{
+		if (pgm2_sp_videoram[i + 2] & 0x80000000)
+		{
+			endoflist = i;
+			break;
+		}
+	}
+
+	if (endoflist <= 0)
+		return;
+
+	for (i = 0; i < endoflist - 2; i += 4)
+	{
+		int x      =  pgm2_sp_videoram[i + 0] & 0x000007ff;
+		int sy     = (pgm2_sp_videoram[i + 0] & 0x003ff800) >> 11;
+		UINT16 pal = (pgm2_sp_videoram[i + 0] & 0x0fc00000) >> 22;
+		int pri    = (pgm2_sp_videoram[i + 0] & 0x80000000) >> 31;
+		/* 'disable': used for on/off flicker effects, and in the kov3 shops */
+		int disable = (pgm2_sp_videoram[i + 0] & 0x40000000) >> 30;
+
+		int sizex   =  pgm2_sp_videoram[i + 1] & 0x0000003f;
+		int sizey   = (pgm2_sp_videoram[i + 1] & 0x00007fc0) >> 6;
+		int flipx   = (pgm2_sp_videoram[i + 1] & 0x00800000) >> 23;
+		/* more of a 'reverse entire drawing' flag than y-flip, but used for that purpose */
+		int reverse = (pgm2_sp_videoram[i + 1] & 0x80000000) >> 31;
+		int zoomx   = (pgm2_sp_videoram[i + 1] & 0x007f0000) >> 16;
+		int zoomy   = (pgm2_sp_videoram[i + 1] & 0x7f000000) >> 24;
+
+		UINT32 mask_offset = pgm2_sp_videoram[i + 2] << 1;
+		UINT32 palette_offset = pgm2_sp_videoram[i + 3];
+
+		/* use all the bits of zoom to lookup, probably why the table is copied 4x in RAM */
+		UINT32 zoomy_bits = pgm2_sp_zoom[zoomy];
+		UINT32 zoomx_bits = pgm2_sp_zoom[zoomx];
+
+		/* but use these bits as the scale factor */
+		int xrepeats = (zoomx & 0x60) >> 5;
+		int yrepeats = (zoomy & 0x60) >> 5;
+
+		int realy, sourceline, ydraw, r;
+
+		if (disable)
+			continue;
+
+		if (x & 0x400) x -= 0x800;
+		if (sy & 0x400) sy -= 0x800;
+
+		if (reverse)
+			mask_offset -= 2;
+
+		mask_offset &= pgm2_sprites_mask_mask;
+		palette_offset &= pgm2_sprites_colour_mask;
+
+		pal |= (pri << 6);	/* encode priority with the palette for manual mixing later */
+
+		realy = sy;
+		sourceline = 0;
+
+		for (ydraw = 0; ydraw < sizey; sourceline++, ydraw++)
+		{
+			int zoomy_bit = (zoomy_bits >> (sourceline & 0x1f)) & 1;
+
+			/* store these for when we need to draw a line twice */
+			UINT32 pre_palette_offset = palette_offset;
+			UINT32 pre_mask_offset = mask_offset;
+
+			if (yrepeats != 0)	/* grow */
+			{
+				for (r = 0; r < yrepeats; r++)
+				{
+					/* draw it the base number of times */
+					palette_offset = pre_palette_offset;
+					mask_offset = pre_mask_offset;
+					pgm2_draw_sprite_line(&mask_offset, &palette_offset, x, realy, flipx, reverse, sizex, pal,
+							realy >= pgm2_spr_clip.min_y && realy <= pgm2_spr_clip.max_y, zoomx_bits, xrepeats);
+					realy++;
+				}
+
+				if (zoomy_bit)	/* draw it again if zoom bit is set */
+				{
+					palette_offset = pre_palette_offset;
+					mask_offset = pre_mask_offset;
+					pgm2_draw_sprite_line(&mask_offset, &palette_offset, x, realy, flipx, reverse, sizex, pal,
+							realy >= pgm2_spr_clip.min_y && realy <= pgm2_spr_clip.max_y, zoomx_bits, xrepeats);
+					realy++;
+				}
+			}
+			else	/* shrink */
+			{
+				pgm2_draw_sprite_line(&mask_offset, &palette_offset, x, realy, flipx, reverse, sizex, pal,
+						realy >= pgm2_spr_clip.min_y && realy <= pgm2_spr_clip.max_y, zoomx_bits, xrepeats);
+
+				if (zoomy_bit)
+					realy++;
+			}
+		}
+	}
+}
+
+static void pgm2_copy_sprites_from_bitmap(struct mame_bitmap *bitmap, const struct rectangle *cliprect, int pri)
+{
+	const pen_t *paldata = &Machine->pens[PGM2_SP_PALBASE];
+	int x, y;
+
+	pri <<= 12;
+
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
+	{
+		const UINT16 *src = &pgm2_sprite_bitmap[y << 9];
+		UINT16 *dst = (UINT16 *)bitmap->line[y];
+
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
+		{
+			UINT16 pix = src[x];
+
+			if (pix != 0x8000 && (pix & 0x1000) == pri)
+				dst[x] = paldata[pix & 0xfff];
+		}
+	}
+}
+
+static WRITE32_HANDLER( pgm2_fg_videoram_w )
+{
+	COMBINE_DATA(&pgm2_fg_videoram[offset]);
+	tilemap_mark_tile_dirty(pgm2_fg_tilemap, offset);
+}
+
+static WRITE32_HANDLER( pgm2_bg_videoram_w )
+{
+	COMBINE_DATA(&pgm2_bg_videoram[offset]);
+	tilemap_mark_tile_dirty(pgm2_bg_tilemap, offset);
+}
+
+static void get_fg_tile_info(int tile_index)
+{
+	int tileno = pgm2_fg_videoram[tile_index] & 0x0003ffff;
+	int colour = (pgm2_fg_videoram[tile_index] & 0x007c0000) >> 18;	/* 5 bits */
+	int flipxy = (pgm2_fg_videoram[tile_index] & 0x01800000) >> 23;
+
+	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flipxy))
+}
+
+static void get_bg_tile_info(int tile_index)
+{
+	int tileno = pgm2_bg_videoram[tile_index] & 0x0003ffff;
+	int colour = (pgm2_bg_videoram[tile_index] & 0x003c0000) >> 18;	/* 4 bits */
+	int flipxy = (pgm2_bg_videoram[tile_index] & 0x01800000) >> 23;
+
+	SET_TILE_INFO(1, tileno, colour, TILE_FLIPYX(flipxy))
+}
+
+/* xRGB 888 */
+static void pgm2_set_colour(int pen, data32_t data)
+{
+	palette_set_color(pen, (data >> 16) & 0xff, (data >> 8) & 0xff, data & 0xff);
+}
+
+static WRITE32_HANDLER( pgm2_sp_palette_w )
+{
+	COMBINE_DATA(&pgm2_sp_paletteram[offset]);
+	pgm2_set_colour(PGM2_SP_PALBASE + offset, pgm2_sp_paletteram[offset]);
+}
+
+static WRITE32_HANDLER( pgm2_bg_palette_w )
+{
+	COMBINE_DATA(&pgm2_bg_paletteram[offset]);
+	pgm2_set_colour(PGM2_BG_PALBASE + offset, pgm2_bg_paletteram[offset]);
+}
+
+static WRITE32_HANDLER( pgm2_tx_palette_w )
+{
+	COMBINE_DATA(&pgm2_tx_paletteram[offset]);
+	pgm2_set_colour(PGM2_TX_PALBASE + offset, pgm2_tx_paletteram[offset]);
+}
+
+static VIDEO_START( pgm2 )
+{
+	pgm2_sprites_mask = memory_region(REGION_GFX3);
+	pgm2_sprites_mask_mask = memory_region_length(REGION_GFX3) - 1;
+	pgm2_sprites_colour = memory_region(REGION_GFX4);
+	pgm2_sprites_colour_mask = memory_region_length(REGION_GFX4) - 1;
+
+	pgm2_sprite_bitmap = auto_malloc(512 * 256 * sizeof(UINT16));
+	if (!pgm2_sprite_bitmap)
+		return 1;
+
+	pgm2_fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 96, 64);
+	pgm2_bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 32, 32, 64, 32);
+	if (!pgm2_fg_tilemap || !pgm2_bg_tilemap)
+		return 1;
+
+	tilemap_set_transparent_pen(pgm2_fg_tilemap, 0);
+	tilemap_set_transparent_pen(pgm2_bg_tilemap, 0);
+	tilemap_set_scroll_rows(pgm2_bg_tilemap, 32 * 32);
+
+	return 0;
+}
+
+static VIDEO_UPDATE( pgm2 )
+{
+	data32_t bgscroll = pgm2_vidregs[0x00 / 4];
+	data32_t fgscroll = pgm2_vidregs[0x08 / 4];
+	int y;
+
+	tilemap_set_scrollx(pgm2_fg_tilemap, 0, fgscroll & 0xffff);
+	tilemap_set_scrolly(pgm2_fg_tilemap, 0, fgscroll >> 16);
+	tilemap_set_scrolly(pgm2_bg_tilemap, 0, bgscroll >> 16);
+
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
+	{
+		int linescroll = (y & 1) ? (pgm2_lineram[y >> 1] >> 16) : (pgm2_lineram[y >> 1] & 0xffff);
+		tilemap_set_scrollx(pgm2_bg_tilemap, (y + (bgscroll >> 16)) & 0x3ff, (bgscroll & 0xffff) + linescroll);
+	}
+
+	fillbitmap(bitmap, Machine->pens[PGM2_BG_PALBASE], cliprect);
+
+	pgm2_copy_sprites_from_bitmap(bitmap, cliprect, 1);
+	tilemap_draw(bitmap, cliprect, pgm2_bg_tilemap, 0, 0);
+	pgm2_copy_sprites_from_bitmap(bitmap, cliprect, 0);
+	tilemap_draw(bitmap, cliprect, pgm2_fg_tilemap, 0, 0);
+}
+
+/***************************************************************************
+
+  Machine
+
+***************************************************************************/
+
+/* checked on startup, or doesn't boot */
+static READ32_HANDLER( pgm2_unk_startup_r )
+{
+	return 0x00000180;
+}
+
+static READ32_HANDLER( pgm2_rtc_r )
+{
+	/* the value is relative: the game adds a base time kept in the SRAM */
+	double now = timer_get_time();
+
+	return (UINT32)now;
+}
+
+/* the key of the external program: one byte per address */
+static READ32_HANDLER( pgm2_encryption_r )
+{
+	const UINT8 *t = &pgm2_encryption_table[offset * 4];
+	return t[0] | (t[1] << 8) | (t[2] << 16) | ((data32_t)t[3] << 24);
+}
+
+static WRITE32_HANDLER( pgm2_encryption_w )
+{
+	UINT8 *t = &pgm2_encryption_table[offset * 4];
+
+	if (ACCESSING_LSB32)			t[0] = data;
+	if (!(mem_mask & 0x0000ff00))	t[1] = data >> 8;
+	if (!(mem_mask & 0x00ff0000))	t[2] = data >> 16;
+	if (ACCESSING_MSB32)			t[3] = data >> 24;
+}
+
+static void pgm2_decrypt_program(void)
+{
+	if (pgm2_romboard_ram)
+	{
+		/* the ROM at 0x200000 gets decrypted as if it was there, even if the game
+		   has already copied it to the RAM, where it is properly decrypted */
+		igs036_decrypt_rom32(pgm2_encryption_table, pgm2_mainrom, pgm2_mainrom_size, 0x200000);
+	}
+	else
+		igs036_decrypt_rom32(pgm2_encryption_table, pgm2_mainrom, pgm2_mainrom_size, 0);
+}
+
+static WRITE32_HANDLER( pgm2_encryption_do_w )
+{
+	if (pgm2_romboard_ram)
+		igs036_decrypt_rom32(pgm2_encryption_table, pgm2_romboard_ram, 0x200000, 0);
+	pgm2_decrypt_program();
+	pgm2_has_decrypted = 1;
+}
+
+/* the shared RAM of the MCU: bytes on bits 0-7 and 16-23, two banks */
+static READ32_HANDLER( pgm2_shareram_r )
+{
+	const UINT8 *s = &pgm2_shareram[offset * 2 + (pgm2_share_bank & 1) * 128];
+	return s[0] | (s[1] << 16);
+}
+
+static WRITE32_HANDLER( pgm2_shareram_w )
+{
+	UINT8 *s = &pgm2_shareram[offset * 2 + (pgm2_share_bank & 1) * 128];
+
+	if (ACCESSING_LSB32)			s[0] = data;
+	if (!(mem_mask & 0x00ff0000))	s[1] = data >> 16;
+}
+
+static void pgm2_mcu_interrupt(int param)
+{
+	aic_set_irq(3, ASSERT_LINE);
+}
+
+/* "MPU" MCU HLE: the command delays are far from correct, the results are
+   probably incorrect except for the explicitly checked bytes. No IC card is
+   inserted: the card commands answer 'no card' (0xf4). */
+static void pgm2_mcu_command(int is_command)
+{
+	UINT8 cmd = pgm2_mcu_regs[0] & 0xff;
+
+	if (is_command)
+	{
+		UINT8 status = 0xf7;	/* "command accepted" status */
+
+		pgm2_mcu_last_cmd = cmd;
+		switch (cmd)
+		{
+			case 0xf6:	/* get result */
+				pgm2_mcu_regs[3] = pgm2_mcu_result0;
+				pgm2_mcu_regs[4] = pgm2_mcu_result1;
+				pgm2_mcu_last_cmd = 0;
+				break;
+
+			case 0xe0:	/* command port test */
+				pgm2_mcu_result0 = pgm2_mcu_regs[0];
+				pgm2_mcu_result1 = pgm2_mcu_regs[1];
+				break;
+
+			case 0xe1:	/* shared RAM access (unimplemented) */
+			{
+				/* the CPU and the MCU access different banks at the same time */
+				UINT8 mode = pgm2_mcu_regs[0] >> 16;	/* 0 - ???, 1 - read, 2 - write */
+				UINT8 fill = pgm2_mcu_regs[0] >> 24;
+				if (mode == 2)
+				{
+					/* where is offset ? so far assume this command fill whole page */
+					memset(&pgm2_shareram[(~pgm2_share_bank & 1) * 128], fill, 128);
+				}
+				pgm2_mcu_result0 = cmd;
+				pgm2_mcu_result1 = 0;
+				break;
+			}
+
+			/* C0-C9 commands are the IC card comms: no card */
+			case 0xc0: case 0xc1: case 0xc2: case 0xc3: case 0xc4:
+			case 0xc5: case 0xc6: case 0xc7: case 0xc8: case 0xc9:
+				status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			default:
+				logerror("MCU unknown command %08x %08x\n", pgm2_mcu_regs[0], pgm2_mcu_regs[1]);
+				status = 0xf4;	/* error */
+				break;
+		}
+		pgm2_mcu_regs[3] = (pgm2_mcu_regs[3] & 0xff00ffff) | (status << 16);
+		timer_adjust(pgm2_mcu_timer, TIME_IN_MSEC(1), 0, 0);
+	}
+	else	/* next step */
+	{
+		if (pgm2_mcu_last_cmd)
+		{
+			pgm2_mcu_regs[3] = (pgm2_mcu_regs[3] & 0xff00ffff) | 0x00f20000;	/* "command done and return data" status */
+			timer_adjust(pgm2_mcu_timer, TIME_IN_USEC(100), 0, 0);
+			pgm2_mcu_last_cmd = 0;
+		}
+	}
+}
+
+static READ32_HANDLER( pgm2_mcu_r )
+{
+	return pgm2_mcu_regs[(offset >> 15) & 7];
+}
+
+static WRITE32_HANDLER( pgm2_mcu_w )
+{
+	int reg = (offset >> 15) & 7;
+
+	COMBINE_DATA(&pgm2_mcu_regs[reg]);
+
+	if (reg == 2 && pgm2_mcu_regs[2])	/* irq to mcu */
+		pgm2_mcu_command(1);
+	if (reg == 5 && pgm2_mcu_regs[5])	/* ack to mcu (written at the end of irq handler routine) */
+	{
+		pgm2_mcu_command(0);
+		aic_set_irq(3, CLEAR_LINE);
+	}
+}
+
+/* 0x30120000: scroll registers, video mode, vblank ack, MCU RAM bank, sprite key */
+static READ32_HANDLER( pgm2_vidregs_r )
+{
+	return pgm2_vidregs[offset];
+}
+
+static WRITE32_HANDLER( pgm2_vidregs_w )
+{
+	COMBINE_DATA(&pgm2_vidregs[offset]);
+
+	switch (offset * 4)
+	{
+		case 0x0c:	/* video mode */
+			switch ((pgm2_vidregs[offset] >> 16) & 3)
+			{
+				case 0x00:	set_visible_area(0, 320 - 1, 0, 240 - 1); break;
+				case 0x01:	set_visible_area(0, 448 - 1, 0, 224 - 1); break;
+				case 0x02:	set_visible_area(0, 512 - 1, 0, 240 - 1); break;
+			}
+			break;
+
+		case 0x18:	/* vblank ack */
+			if (ACCESSING_LSW32)
+				aic_set_irq(12, CLEAR_LINE);
+			break;
+
+		case 0x30:	/* MCU shared RAM bank, at 0x30120032 */
+			if (!(mem_mask & 0xffff0000))
+				pgm2_share_bank = pgm2_vidregs[offset] >> 16;
+			break;
+
+		case 0x38:	/* key of the sprite mask data */
+			pgm2_spritekey = pgm2_vidregs[offset];
+			pgm2_realspritekey = BITSWAP32(pgm2_spritekey ^ 0x90055555, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31);
+			break;
+	}
+}
+
+static READ32_HANDLER( pgm2_lineram_r )
+{
+	return pgm2_lineram[offset & 0xff];
+}
+
+static WRITE32_HANDLER( pgm2_lineram_w )
+{
+	COMBINE_DATA(&pgm2_lineram[offset & 0xff]);
+}
+
+static READ32_HANDLER( pgm2_inputs0_r )
+{
+	return readinputport(0) | (readinputport(1) << 16);
+}
+
+static READ32_HANDLER( pgm2_inputs1_r )
+{
+	return readinputport(2) | (readinputport(3) << 16);
+}
+
+/* sound: not emulated yet */
+static READ32_HANDLER( pgm2_ymz774_r )
+{
+	return 0;
+}
+
+static WRITE32_HANDLER( pgm2_ymz774_w )
+{
+}
+
+static MEMORY_READ32_START( pgm2_readmem )
+	{ 0x00000000, 0x00003fff, MRA32_ROM },			/* internal ROM */
+	{ 0x02000000, 0x0200ffff, MRA32_RAM },			/* 'battery RAM' (in CPU?) */
+	{ 0x03600000, 0x036bffff, pgm2_mcu_r },
+	{ 0x03900000, 0x03900003, pgm2_inputs0_r },
+	{ 0x03a00000, 0x03a00003, pgm2_inputs1_r },
+	{ 0x10000000, 0x10ffffff, MRA32_BANK1 },		/* external ROM */
+	{ 0x20000000, 0x2007ffff, MRA32_RAM },
+	{ 0x30000000, 0x30001fff, MRA32_RAM },			/* spriteram ('move' RAM in test mode) */
+	{ 0x30020000, 0x30021fff, MRA32_RAM },
+	{ 0x30040000, 0x30045fff, MRA32_RAM },
+	{ 0x30060000, 0x30063fff, MRA32_RAM },
+	{ 0x30080000, 0x30081fff, MRA32_RAM },
+	{ 0x300a0000, 0x300a07ff, MRA32_RAM },
+	{ 0x300c0000, 0x300c01ff, MRA32_RAM },
+	{ 0x300e0000, 0x300effff, pgm2_lineram_r },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_r },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_r },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_r },
+	/* internal IGS036: standard ATMEL peripherals followed by custom bits */
+	{ 0xfffff000, 0xfffff14b, aic_r },
+	{ 0xfffffa0c, 0xfffffa0f, pgm2_unk_startup_r },	/* written 0, then 0x1c, then expected to return (result&0x180)==0x180, then written 0x7c */
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_r },
+	{ 0xfffffd28, 0xfffffd2b, pgm2_rtc_r },
+MEMORY_END
+
+static MEMORY_WRITE32_START( pgm2_writemem )
+	{ 0x00000000, 0x00003fff, MWA32_ROM },
+	{ 0x02000000, 0x0200ffff, MWA32_RAM, &pgm2_sram },
+	{ 0x03600000, 0x036bffff, pgm2_mcu_w },
+	{ 0x10000000, 0x10ffffff, MWA32_ROM },
+	{ 0x20000000, 0x2007ffff, MWA32_RAM, &pgm2_mainram },
+	{ 0x30000000, 0x30001fff, MWA32_RAM, &pgm2_sp_videoram },
+	{ 0x30020000, 0x30021fff, pgm2_bg_videoram_w, &pgm2_bg_videoram },
+	{ 0x30040000, 0x30045fff, pgm2_fg_videoram_w, &pgm2_fg_videoram },
+	{ 0x30060000, 0x30063fff, pgm2_sp_palette_w, &pgm2_sp_paletteram },
+	{ 0x30080000, 0x30081fff, pgm2_bg_palette_w, &pgm2_bg_paletteram },
+	{ 0x300a0000, 0x300a07ff, pgm2_tx_palette_w, &pgm2_tx_paletteram },
+	{ 0x300c0000, 0x300c01ff, MWA32_RAM, &pgm2_sp_zoom },	/* sprite zoom table - it uploads the same data 4x */
+	{ 0x300e0000, 0x300effff, pgm2_lineram_w },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_w },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_w },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_w },
+	{ 0xfffff000, 0xfffff14b, aic_w },
+	{ 0xfffff430, 0xfffff437, MWA32_NOP },			/* PIO, often */
+	{ 0xfffffa08, 0xfffffa0b, pgm2_encryption_do_w },	/* after uploading the encryption table */
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_w },
+MEMORY_END
+
+/* ddpdojt: 2MB of RAM, then the ROM */
+static MEMORY_READ32_START( pgm2_ramrom_readmem )
+	{ 0x00000000, 0x00003fff, MRA32_ROM },
+	{ 0x02000000, 0x0200ffff, MRA32_RAM },
+	{ 0x03600000, 0x036bffff, pgm2_mcu_r },
+	{ 0x03900000, 0x03900003, pgm2_inputs0_r },
+	{ 0x03a00000, 0x03a00003, pgm2_inputs1_r },
+	{ 0x10000000, 0x101fffff, MRA32_RAM },
+	{ 0x10200000, 0x103fffff, MRA32_BANK1 },		/* external ROM */
+	{ 0x20000000, 0x2007ffff, MRA32_RAM },
+	{ 0x30000000, 0x30001fff, MRA32_RAM },
+	{ 0x30020000, 0x30021fff, MRA32_RAM },
+	{ 0x30040000, 0x30045fff, MRA32_RAM },
+	{ 0x30060000, 0x30063fff, MRA32_RAM },
+	{ 0x30080000, 0x30081fff, MRA32_RAM },
+	{ 0x300a0000, 0x300a07ff, MRA32_RAM },
+	{ 0x300c0000, 0x300c01ff, MRA32_RAM },
+	{ 0x300e0000, 0x300effff, pgm2_lineram_r },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_r },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_r },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_r },
+	{ 0xfffff000, 0xfffff14b, aic_r },
+	{ 0xfffffa0c, 0xfffffa0f, pgm2_unk_startup_r },
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_r },
+	{ 0xfffffd28, 0xfffffd2b, pgm2_rtc_r },
+MEMORY_END
+
+static MEMORY_WRITE32_START( pgm2_ramrom_writemem )
+	{ 0x00000000, 0x00003fff, MWA32_ROM },
+	{ 0x02000000, 0x0200ffff, MWA32_RAM, &pgm2_sram },
+	{ 0x03600000, 0x036bffff, pgm2_mcu_w },
+	{ 0x10000000, 0x101fffff, MWA32_RAM, &pgm2_romboard_ram },
+	{ 0x10200000, 0x103fffff, MWA32_ROM },
+	{ 0x20000000, 0x2007ffff, MWA32_RAM, &pgm2_mainram },
+	{ 0x30000000, 0x30001fff, MWA32_RAM, &pgm2_sp_videoram },
+	{ 0x30020000, 0x30021fff, pgm2_bg_videoram_w, &pgm2_bg_videoram },
+	{ 0x30040000, 0x30045fff, pgm2_fg_videoram_w, &pgm2_fg_videoram },
+	{ 0x30060000, 0x30063fff, pgm2_sp_palette_w, &pgm2_sp_paletteram },
+	{ 0x30080000, 0x30081fff, pgm2_bg_palette_w, &pgm2_bg_paletteram },
+	{ 0x300a0000, 0x300a07ff, pgm2_tx_palette_w, &pgm2_tx_paletteram },
+	{ 0x300c0000, 0x300c01ff, MWA32_RAM, &pgm2_sp_zoom },
+	{ 0x300e0000, 0x300effff, pgm2_lineram_w },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_w },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_w },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_w },
+	{ 0xfffff000, 0xfffff14b, aic_w },
+	{ 0xfffff430, 0xfffff437, MWA32_NOP },
+	{ 0xfffffa08, 0xfffffa0b, pgm2_encryption_do_w },
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_w },
+MEMORY_END
+
+
+INPUT_PORTS_START( pgm2 )
+	PORT_START	/* INPUTS0, bits 0-15 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    | IPF_8WAY | IPF_PLAYER1 )
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  | IPF_8WAY | IPF_PLAYER1 )
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  | IPF_8WAY | IPF_PLAYER1 )
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT | IPF_8WAY | IPF_PLAYER1 )
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 | IPF_PLAYER1 )
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 | IPF_PLAYER1 )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 | IPF_PLAYER1 )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON4 | IPF_PLAYER1 )
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    | IPF_8WAY | IPF_PLAYER2 )
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  | IPF_8WAY | IPF_PLAYER2 )
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  | IPF_8WAY | IPF_PLAYER2 )
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT | IPF_8WAY | IPF_PLAYER2 )
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON1 | IPF_PLAYER2 )
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_BUTTON2 | IPF_PLAYER2 )
+
+	PORT_START	/* INPUTS0, bits 16-31 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON3 | IPF_PLAYER2 )
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON4 | IPF_PLAYER2 )
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    | IPF_8WAY | IPF_PLAYER3 )
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  | IPF_8WAY | IPF_PLAYER3 )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  | IPF_8WAY | IPF_PLAYER3 )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT | IPF_8WAY | IPF_PLAYER3 )
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 | IPF_PLAYER3 )
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 | IPF_PLAYER3 )
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON3 | IPF_PLAYER3 )
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 | IPF_PLAYER3 )
+	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_START	/* INPUTS1, bits 0-15 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    | IPF_8WAY | IPF_PLAYER4 )
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  | IPF_8WAY | IPF_PLAYER4 )
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  | IPF_8WAY | IPF_PLAYER4 )
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT | IPF_8WAY | IPF_PLAYER4 )
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 | IPF_PLAYER4 )
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 | IPF_PLAYER4 )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 | IPF_PLAYER4 )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON4 | IPF_PLAYER4 )
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_START1 )
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_START2 )
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_START3 )
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_START4 )
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_COIN1 )
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 )
+
+	PORT_START	/* INPUTS1, bits 16-31 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN3 )
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN4 )
+	PORT_BITX(0x0004, IP_ACTIVE_LOW, IPT_SERVICE1, "Test Key P1 & P2", KEYCODE_F2, IP_JOY_NONE )
+	PORT_BITX(0x0008, IP_ACTIVE_LOW, IPT_SERVICE2, "Test Key P3 & P4", KEYCODE_F1, IP_JOY_NONE )
+	PORT_BITX(0x0010, IP_ACTIVE_LOW, IPT_SERVICE3, "Service P1 & P2", KEYCODE_9, IP_JOY_NONE )
+	PORT_BITX(0x0020, IP_ACTIVE_LOW, IPT_SERVICE4, "Service P3 & P4", KEYCODE_0, IP_JOY_NONE )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )	/* SW1:1 */
+	PORT_DIPNAME( 0x0200, 0x0200, "Music" )	/* SW1:2 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0200, DEF_STR( On ) )
+	PORT_DIPNAME( 0x0400, 0x0400, "Voice" )	/* SW1:3 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0400, DEF_STR( On ) )
+	PORT_DIPNAME( 0x0800, 0x0800, "Free" )	/* SW1:4 */
+	PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+	PORT_DIPNAME( 0x1000, 0x1000, "Stop" )	/* SW1:5 */
+	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unused ) )	/* SW1:6 */
+	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unused ) )	/* SW1:7 */
+	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+	PORT_DIPNAME( 0x8000, 0x8000, "Debug" )	/* SW1:8 */
+	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+INPUT_PORTS_END
+
+
+static INTERRUPT_GEN( pgm2_vblank )
+{
+	pgm2_draw_sprites();
+	aic_set_irq(12, ASSERT_LINE);
+}
+
+/* the external program is decrypted in place: after loading a state bring it
+   back to the state it had, it is not saved */
+static void pgm2_postload(void)
+{
+	memcpy(pgm2_mainrom, pgm2_encrypted_copy, pgm2_mainrom_size);
+	if (pgm2_has_decrypted)
+		pgm2_decrypt_program();
+
+	pgm2_realspritekey = BITSWAP32(pgm2_spritekey ^ 0x90055555, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31);
+	pgm2_share_bank = pgm2_vidregs[0x30 / 4] >> 16;
+}
+
+static MACHINE_INIT( pgm2 )
+{
+	pgm2_spritekey = 0;
+	pgm2_realspritekey = 0;
+	pgm2_mcu_last_cmd = 0;
+	pgm2_share_bank = 0;
+	memset(pgm2_vidregs, 0, sizeof(pgm2_vidregs));
+
+	/* as the decryption is dynamic controlled by the program, restore the encrypted copy */
+	memcpy(pgm2_mainrom, pgm2_encrypted_copy, pgm2_mainrom_size);
+	pgm2_has_decrypted = 0;
+
+	if (!pgm2_mcu_timer)
+		pgm2_mcu_timer = timer_alloc(pgm2_mcu_interrupt);
+
+	cpu_setbank(1, pgm2_mainrom);
+	aic_reset();
+}
+
+/* the SRAM is kept as bytes in the file */
+static NVRAM_HANDLER( pgm2 )
+{
+	UINT8 *buf = malloc(0x10000);
+	int i;
+
+	if (!buf)
+		return;
+
+	if (read_or_write)
+	{
+		for (i = 0; i < 0x10000; i++)
+			buf[i] = pgm2_sram[i / 4] >> ((i & 3) * 8);
+		mame_fwrite(file, buf, 0x10000);
+	}
+	else
+	{
+		if (file)
+			mame_fread(file, buf, 0x10000);
+		else
+			memcpy(buf, memory_region(REGION_USER2), 0x10000);	/* factory default */
+
+		for (i = 0; i < 0x10000; i += 4)
+			pgm2_sram[i / 4] = buf[i] | (buf[i + 1] << 8) | (buf[i + 2] << 16) | ((data32_t)buf[i + 3] << 24);
+	}
+	free(buf);
+}
+
+static struct GfxLayout pgm2_tx_layout =
+{
+	8,8,
+	RGN_FRAC(1,1),
+	4,
+	{ 0, 1, 2, 3 },
+	{ 1*4, 0*4, 3*4, 2*4, 5*4, 4*4, 7*4, 6*4 },
+	{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32 },
+	32*8
+};
+
+/* 32x32, 7bpp: one byte per pixel, used as it is in the ROM (the unused top
+   bit is cleared at init) */
+static struct GfxLayout pgm2_bg_layout =
+{
+	32,32,
+	RGN_FRAC(1,1),
+	7,
+	{ GFX_RAW },
+	{ 0 },		/* org displacement */
+	{ 32*8 },	/* line modulo */
+	32*32*8		/* char modulo */
+};
+
+static struct GfxDecodeInfo pgm2_gfxdecodeinfo[] =
+{
+	{ REGION_GFX1, 0, &pgm2_tx_layout, PGM2_TX_PALBASE, 0x800 / 4 / 0x10 },
+	{ REGION_GFX2, 0, &pgm2_bg_layout, PGM2_BG_PALBASE, 0x2000 / 4 / 0x80 },
+	{ -1 }
+};
+
+static MACHINE_DRIVER_START( pgm2 )
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", ARM946ES, 100000000)	/* IGS036, unknown clock / divider */
+	MDRV_CPU_MEMORY(pgm2_readmem, pgm2_writemem)
+	MDRV_CPU_VBLANK_INT(pgm2_vblank, 1)
+
+	MDRV_FRAMES_PER_SECOND(59.08)	/* 264 total lines @ 15.59KHz */
+	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_INIT(pgm2)
+	MDRV_NVRAM_HANDLER(pgm2)
+
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(64*8, 32*8)
+	MDRV_VISIBLE_AREA(0, 448-1, 0, 224-1)
+	MDRV_GFXDECODE(pgm2_gfxdecodeinfo)
+	MDRV_PALETTE_LENGTH(0x1a00)
+
+	MDRV_VIDEO_START(pgm2)
+	MDRV_VIDEO_UPDATE(pgm2)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( pgm2_ramrom )
+	MDRV_IMPORT_FROM(pgm2)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_MEMORY(pgm2_ramrom_readmem, pgm2_ramrom_writemem)
+MACHINE_DRIVER_END
+
+
+/***************************************************************************
+
+  ROMs
+
+  REGION_CPU1   internal ROM of the IGS036
+  REGION_USER1  external program (encrypted)
+  REGION_GFX1   text tiles
+  REGION_GFX2   background tiles
+  REGION_GFX3   1bpp sprite mask data (packed)
+  REGION_GFX4   sprite colour data (6bpp, 2 bits unused)
+  REGION_SOUND1 YMZ774 samples
+  REGION_USER2  factory default of the SRAM
+  REGION_USER3  blank IC card
+
+  The external program revisions are confirmed to be the same between
+  regions, even if the label changes; the internal ROMs of China, Japan and
+  Oversea are confirmed to differ by just the region byte.
+
+***************************************************************************/
+
+/* Oriental Legend 2 */
+
+#define ORLEG2_VIDEO_SOUND_ROMS \
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 ) \
+	ROM_LOAD( "ig-a_text.u4",            0x00000000, 0x0200000, CRC(fa444c32) SHA1(31e5e3efa92d52bf9ab97a0ece51e3b77f52ce8a) ) \
+	\
+	ROM_REGION( 0x1000000, REGION_GFX2, 0 ) \
+	ROM_LOAD32_WORD( "ig-a_bgl.u35",     0x00000000, 0x0800000, CRC(083a8315) SHA1(0dba25e132fbb12faa59ced648c27b881dc73478) ) \
+	ROM_LOAD32_WORD( "ig-a_bgh.u36",     0x00000002, 0x0800000, CRC(e197221d) SHA1(5574b1e3da4b202db725be906dd868edc2fd4634) ) \
+	\
+	ROM_REGION( 0x2000000, REGION_GFX3, 0 ) \
+	ROM_LOAD32_WORD( "ig-a_bml.u12",     0x00000000, 0x1000000, CRC(113a331c) SHA1(ee6b31bb2b052cc8799573de0d2f0a83f0ab4f6a) ) \
+	ROM_LOAD32_WORD( "ig-a_bmh.u16",     0x00000002, 0x1000000, CRC(fbf411c8) SHA1(5089b5cc9bbf6496ef1367c6255e63e9ab895117) ) \
+	\
+	ROM_REGION( 0x4000000, REGION_GFX4, 0 ) \
+	ROM_LOAD32_WORD( "ig-a_cgl.u18",     0x00000000, 0x2000000, CRC(43501fa6) SHA1(58ccce6d393964b771fec3f5c583e3ede57482a3) ) \
+	ROM_LOAD32_WORD( "ig-a_cgh.u26",     0x00000002, 0x2000000, CRC(7051d020) SHA1(3d9b24c6fda4c9699bb9f00742e0888059b623e1) ) \
+	\
+	ROM_REGION( 0x1000000, REGION_SOUND1, ROMREGION_ERASEFF ) \
+	ROM_LOAD16_WORD_SWAP( "ig-a_sp.u2",  0x00000000, 0x1000000, CRC(8250688c) SHA1(d2488477afc528aeee96826065deba2bce4f0a7d) ) \
+	\
+	ROM_REGION( 0x10000, REGION_USER2, 0 ) \
+	ROM_LOAD( "xyj2_nvram",              0x00000000, 0x10000, CRC(ccccc71c) SHA1(585b5ccbf89dd28d8532da785d7c8af12f31c6d6) )
+
+#define ORLEG2_PROGRAM_104(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v104" #extension ".u7",  0x000000, 0x800000, CRC(7c24a4f5) SHA1(3cd9f9264ef2aad0869afdf096e88eb8d74b2570) )	/* V104 08-03-03 13:25:37 */
+
+#define ORLEG2_PROGRAM_103(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v103" #extension ".u7",  0x000000, 0x800000, CRC(21c1fae8) SHA1(36eeb7a5e8dc8ee7c834f3ff1173c28cf6c2f1a3) )	/* V103 08-01-30 14:45:17 */
+
+#define ORLEG2_PROGRAM_101(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v101" #extension ".u7",  0x000000, 0x800000, CRC(45805b53) SHA1(f2a8399c821b75fadc53e914f6f318707e70787c) )	/* V101 07-12-24 09:32:32 */
+
+#define ORLEG2_INTERNAL_CHINA \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "xyj2_cn.igs036", 0x00000000, 0x0004000, CRC(bcce7641) SHA1(c3b5cf6e9f6eae09b6785314777a52b34c3c7657) )	/* Core V100 China */ \
+	ROM_REGION( 0x108, REGION_USER3, 0 ) \
+	ROM_LOAD( "blank_orleg2_china_card.pg2", 0x000, 0x108, CRC(dc29556f) SHA1(2335cc7af25d4dd9763c6944d3f0eb50276de80a) )
+
+#define ORLEG2_INTERNAL_OVERSEAS \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "ol2_fa.igs036", 0x00000000, 0x0004000, CRC(cc4d398a) SHA1(c50bcc81f02cd5aa8ad157d73209dc53bdedc023) )	/* Core V100 Oversea */
+
+#define ORLEG2_INTERNAL_JAPAN \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "ol2_a10.igs036", 0x00000000, 0x0004000, CRC(69375284) SHA1(a120c6a3d8d7898cc3ca508abea78e5e54090c66) )	/* Core V100 Japan */
+
+ROM_START( orleg2 )
+	ORLEG2_INTERNAL_OVERSEAS
+	ORLEG2_PROGRAM_104(ol2,fa)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_103 )
+	ORLEG2_INTERNAL_OVERSEAS
+	ORLEG2_PROGRAM_103(ol2,fa)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_101 )
+	ORLEG2_INTERNAL_OVERSEAS
+	ORLEG2_PROGRAM_101(ol2,fa)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_104cn )
+	ORLEG2_INTERNAL_CHINA
+	ORLEG2_PROGRAM_104(xyj2,cn)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_103cn )
+	ORLEG2_INTERNAL_CHINA
+	ORLEG2_PROGRAM_103(xyj2,cn)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_101cn )
+	ORLEG2_INTERNAL_CHINA
+	ORLEG2_PROGRAM_101(xyj2,cn)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_104jp )
+	ORLEG2_INTERNAL_JAPAN
+	ORLEG2_PROGRAM_104(ol2,a10)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_103jp )
+	ORLEG2_INTERNAL_JAPAN
+	ORLEG2_PROGRAM_103(ol2,a10)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( orleg2_101jp )
+	ORLEG2_INTERNAL_JAPAN
+	ORLEG2_PROGRAM_101(ol2,a10)
+	ORLEG2_VIDEO_SOUND_ROMS
+ROM_END
+
+
+/***************************************************************************
+
+  Game inits
+
+***************************************************************************/
+
+/* the mask data of the sprites: the even and the odd 16-bit words have their
+   own address based XOR, then the bits of each byte are reversed. The data
+   is read as bytes here, so this works on little endian byte pairs. */
+static void pgm2_sprite_mask_decode(UINT8 *rom, int len)
+{
+	int i;
+
+	/* IG-A, U12 */
+	for (i = 0; i < len / 2; i += 2)
+	{
+		int a = i >> 1;
+		UINT16 x = 0;
+		UINT16 v;
+
+		if (a & 0x000001) x ^= 0x9004;
+		if (a & 0x000002) x ^= 0x0028;
+		if (a & 0x000004) x ^= 0x0182;
+		if (a & 0x000008) x ^= 0x0010;
+		if (a & 0x000010) x ^= 0x2040;
+		if (a & 0x000020) x ^= 0x0801;
+		if (a & 0x000100) x ^= 0x4000;
+		if (a & 0x000200) x ^= 0x0600;
+
+		v = (rom[i * 2] | (rom[i * 2 + 1] << 8)) ^ x;
+		rom[i * 2] = BITSWAP8(v & 0xff, 0,1,2,3,4,5,6,7);
+		rom[i * 2 + 1] = BITSWAP8(v >> 8, 0,1,2,3,4,5,6,7);
+	}
+
+	/* IG-A, U16 */
+	for (i = 1; i < len / 2; i += 2)
+	{
+		int a = i >> 1;
+		UINT16 x = 0;
+		UINT16 v;
+
+		if (a & 0x000001) x ^= 0x0010;
+		if (a & 0x000002) x ^= 0x2004;
+		if (a & 0x000004) x ^= 0x0801;
+		if (a & 0x000008) x ^= 0x0300;
+		if (a & 0x000010) x ^= 0x0080;
+		if (a & 0x000020) x ^= 0x0020;
+		if (a & 0x000040) x ^= 0x4008;
+		if (a & 0x000080) x ^= 0x1002;
+		if (a & 0x000100) x ^= 0x0400;
+		if (a & 0x000200) x ^= 0x0040;
+		if (a & 0x000400) x ^= 0x8000;
+
+		v = (rom[i * 2] | (rom[i * 2 + 1] << 8)) ^ x;
+		rom[i * 2] = BITSWAP8(v & 0xff, 0,1,2,3,4,5,6,7);
+		rom[i * 2 + 1] = BITSWAP8(v >> 8, 0,1,2,3,4,5,6,7);
+	}
+}
+
+/* the colour data of the sprites: 6 bits per pixel, the bits of two pixels
+   are interleaved in each 16-bit word */
+static void pgm2_sprite_colour_decode(UINT8 *rom, int len)
+{
+	int i;
+
+	for (i = 0; i < len; i += 2)
+	{
+		UINT16 v = rom[i] | (rom[i + 1] << 8);
+
+		v = BITSWAP16(v, 15, 14,	/* unused - 6bpp */
+						13, 12, 11,
+						5, 4, 3,
+						7, 6,		/* unused - 6bpp */
+						10, 9, 8,
+						2, 1, 0);
+		rom[i] = v & 0xff;
+		rom[i + 1] = v >> 8;
+	}
+}
+
+static void pgm2_register_state(void)
+{
+	state_save_register_UINT8("pgm2", 0, "encryption_table", pgm2_encryption_table, 0x100);
+	state_save_register_UINT8("pgm2", 0, "has_decrypted", &pgm2_has_decrypted, 1);
+	state_save_register_UINT32("pgm2", 0, "spritekey", &pgm2_spritekey, 1);
+	state_save_register_UINT32("pgm2", 0, "mcu_regs", pgm2_mcu_regs, 8);
+	state_save_register_UINT32("pgm2", 0, "mcu_result0", &pgm2_mcu_result0, 1);
+	state_save_register_UINT32("pgm2", 0, "mcu_result1", &pgm2_mcu_result1, 1);
+	state_save_register_UINT8("pgm2", 0, "mcu_last_cmd", &pgm2_mcu_last_cmd, 1);
+	state_save_register_UINT8("pgm2", 0, "shareram", pgm2_shareram, 0x100);
+	state_save_register_UINT32("pgm2", 0, "vidregs", pgm2_vidregs, 0x40 / 4);
+	state_save_register_UINT32("pgm2", 0, "lineram", pgm2_lineram, 0x400 / 4);
+	state_save_register_func_postload(pgm2_postload);
+	aic_register_state();
+}
+
+/* for games with the internal ROMs fully dumped that provide the sprite key
+   and program rom key at runtime */
+static void pgm2_common_init(void)
+{
+	UINT8 *bg = memory_region(REGION_GFX2);
+	int bglen = memory_region_length(REGION_GFX2);
+	int i;
+
+	pgm2_mainrom = (data32_t *)memory_region(REGION_USER1);
+	pgm2_mainrom_size = memory_region_length(REGION_USER1);
+	pgm2_romboard_ram = NULL;
+
+	/* store off a copy of the encrypted rom so we can restore it later when needed */
+	pgm2_encrypted_copy = auto_malloc(pgm2_mainrom_size);
+	memcpy(pgm2_encrypted_copy, pgm2_mainrom, pgm2_mainrom_size);
+
+	pgm2_sprite_mask_decode(memory_region(REGION_GFX3), memory_region_length(REGION_GFX3));
+	pgm2_sprite_colour_decode(memory_region(REGION_GFX4), memory_region_length(REGION_GFX4));
+
+	/* background tiles: 7 bits per pixel */
+	for (i = 0; i < bglen; i++)
+		bg[i] &= 0x7f;
+
+	pgm2_has_decrypted = 0;
+	memset(pgm2_encryption_table, 0, sizeof(pgm2_encryption_table));
+	memset(pgm2_shareram, 0, sizeof(pgm2_shareram));
+	memset(pgm2_mcu_regs, 0, sizeof(pgm2_mcu_regs));
+	pgm2_mcu_result0 = pgm2_mcu_result1 = 0;
+
+	pgm2_mcu_timer = NULL;
+	pgm2_register_state();
+}
+
+/* the idle loops of the games: as in current MAME */
+static READ32_HANDLER( orleg2_speedup_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x1002faec || pc == 0x1002f9b8)
+	{
+		if (pgm2_mainram[0x20114 / 4] == 0x00 && pgm2_mainram[0x20118 / 4] == 0x00)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x20114 / 4];
+}
+
+static DRIVER_INIT( orleg2 )
+{
+	pgm2_common_init();
+	install_mem_read32_handler(0, 0x20020114, 0x20020117, orleg2_speedup_r);
+}
+
+
+/* Oriental Legend 2 - should be a V102 and V100 too */
+GAME( 2007, orleg2,       0,      pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V104, Oversea)" )
+GAME( 2007, orleg2_103,   orleg2, pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V103, Oversea)" )
+GAME( 2007, orleg2_101,   orleg2, pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V101, Oversea)" )
+GAME( 2007, orleg2_104cn, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Huatong license)", "Xiyou Shi E Chuan 2 (V104, China)" )
+GAME( 2007, orleg2_103cn, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Huatong license)", "Xiyou Shi E Chuan 2 (V103, China)" )
+GAME( 2007, orleg2_101cn, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Huatong license)", "Xiyou Shi E Chuan 2 (V101, China)" )
+GAME( 2007, orleg2_104jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V104, Japan)" )
+GAME( 2007, orleg2_103jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V103, Japan)" )
+GAME( 2007, orleg2_101jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V101, Japan)" )

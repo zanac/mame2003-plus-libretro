@@ -40,4 +40,19 @@ extern void arm7_set_irq_callback(int (*callback)(int irqline));
 extern const char *arm7_info(void *context, int regnum);
 extern unsigned arm7_dasm(char *buffer, unsigned pc);
 
+/* ARM946E-S (ARMv5TE, CP15, tightly coupled memories): the same core */
+extern void arm946es_init(void);
+extern void arm946es_reset(void *param);
+extern const char *arm946es_info(void *context, int regnum);
+#define arm946es_ICount				arm7_ICount
+#define arm946es_exit				arm7_exit
+#define arm946es_execute			arm7_execute
+#define arm946es_get_context		arm7_get_context
+#define arm946es_set_context		arm7_set_context
+#define arm946es_get_reg			arm7_get_reg
+#define arm946es_set_reg			arm7_set_reg
+#define arm946es_set_irq_line		arm7_set_irq_line
+#define arm946es_set_irq_callback	arm7_set_irq_callback
+#define arm946es_dasm				arm7_dasm
+
 #endif /* ARM7_H */

@@ -6315,6 +6315,18 @@ Other Sun games
   DRIVER( puzzli2 )   /* (c) 1999 */
   DRIVER( puzzli2s )  /* (c) 2001 */
   DRIVER( py2k2 )     /* (c) 2001 */
+	/* IGS PGM2 */
+	DRIVER( orleg2 )       /* (c) 2007 IGS */
+	DRIVER( orleg2_103 )   /* (c) 2007 IGS */
+	DRIVER( orleg2_101 )   /* (c) 2007 IGS */
+	DRIVER( orleg2_104cn ) /* (c) 2007 IGS */
+	DRIVER( orleg2_103cn ) /* (c) 2007 IGS */
+	DRIVER( orleg2_101cn ) /* (c) 2007 IGS */
+	DRIVER( orleg2_104jp ) /* (c) 2007 IGS */
+	DRIVER( orleg2_103jp ) /* (c) 2007 IGS */
+	DRIVER( orleg2_101jp ) /* (c) 2007 IGS */
+
+
   DRIVER( ddp2 )      /* (c) 2001 IGS */
   DRIVER( ddp2101 )   /* (c) 2001 IGS */
   DRIVER( ddp2100 )   /* (c) 2001 IGS */

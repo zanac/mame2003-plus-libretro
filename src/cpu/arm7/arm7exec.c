@@ -665,6 +665,36 @@
                                             }
                                             R15 = addr;
                                             break;
+                                        case 0x2:       /* BLX Rs / BLX Hs - v5 */
+                                        case 0x3:
+                                            if (cpustate->archRev < 5)
+                                            {
+                                                fatalerror("%08x: G4-3 Undefined Thumb instruction: %04x\n", pc, insn);
+                                                R15 += 2;
+                                                break;
+                                            }
+                                            rs = (insn & 0x78) >> 3;
+                                            addr = GET_REGISTER(cpustate, rs);
+                                            if (rs == 15)
+                                            {
+                                                addr += 2;
+                                            }
+                                            SET_REGISTER(cpustate, 14, (R15 + 2) | 1);
+                                            /* are we also switching to ARM mode? */
+                                            if (addr & 1)
+                                            {
+                                                addr &= ~1;
+                                            }
+                                            else
+                                            {
+                                                SET_CPSR(GET_CPSR & ~T_MASK);
+                                                if (addr & 2)
+                                                {
+                                                    addr += 2;
+                                                }
+                                            }
+                                            R15 = addr;
+                                            break;
                                         default:
                                             fatalerror("%08x: G4-3 Undefined Thumb instruction: %04x\n", pc, insn);
                                             R15 += 2;
@@ -915,7 +945,17 @@
                                     SET_REGISTER(cpustate, 13, GET_REGISTER(cpustate, 13) + 4);
                                 }
                             }
-                            R15 = READ32(GET_REGISTER(cpustate, 13)) & ~1;
+                            addr = READ32(GET_REGISTER(cpustate, 13));
+                            if (cpustate->archRev >= 5 && !(addr & 1))
+                            {
+                                /* v5: POP {PC} with bit 0 clear returns to ARM state */
+                                SET_CPSR(GET_CPSR & ~T_MASK);
+                                if (addr & 2)
+                                {
+                                    addr += 2;
+                                }
+                            }
+                            R15 = addr & ~1;
                             SET_REGISTER(cpustate, 13, GET_REGISTER(cpustate, 13) + 4);
                             break;
                         default:
@@ -1125,6 +1165,12 @@
                         addr &= 0xfffffffc;
                         SET_REGISTER(cpustate, 14, (R15 + 4) | 1);
                         R15 = addr;
+                        /* BLX (second half) - v5: the target is ARM code */
+                        if (cpustate->archRev >= 5)
+                        {
+                            SET_REGISTER(cpustate, 14, (pc + 2) | 1);
+                            SET_CPSR(GET_CPSR & ~T_MASK);
+                        }
                     }
                     else
                     {
@@ -1234,6 +1280,15 @@
                   goto L_Next;
                 break;
             case COND_NV:
+                if (cpustate->archRev >= 5 && (insn & 0xfe000000) == 0xfa000000)
+                {
+                    /* BLX #offs - v5: branch with link to Thumb code, the H bit is bit 1 of the offset */
+                    HandleBranch(cpustate, insn);
+                    R15 += (insn & 0x01000000) >> 23;
+                    SET_CPSR(GET_CPSR | T_MASK);
+                    goto L_Done;
+                }
+                /* anything else here (PLD...) is not executed */
                 goto L_Next;
             }
             /*******************************************************************/
@@ -1255,6 +1310,19 @@
                             R15--;
                         }
                     }
+		    else if ((insn & 0x0ffffff0) == 0x012fff30 && cpustate->archRev >= 5)	/* BLX Rn - v5 */
+		    {
+			UINT32 dest = GET_REGISTER(cpustate, insn & 0x0f);
+
+			/* save the link address */
+			SET_REGISTER(cpustate, 14, R15 + 4);
+			R15 = dest;
+			/* If new PC address has A0 set, switch to Thumb mode */
+			if (R15 & 1) {
+			    SET_CPSR(GET_CPSR|T_MASK);
+			    R15--;
+			}
+		    }
 		    else if ((insn & 0x0ff000f0) == 0x01600010)	/* CLZ - v5 */
 		    {
 		    	UINT32 rm = insn&0xf;
@@ -1331,11 +1399,7 @@
 			}
 			else
 			{
-				src1 &= 0xffff;
-				if (src1 & 0x8000)
-				{
-					src1 |= 0xffff;
-				}
+				src1 = (INT32)(INT16)src1;
 			}
 
 			if (insn & 0x40)
@@ -1344,11 +1408,7 @@
 			}
 			else
 			{
-				src2 &= 0xffff;
-				if (src2 & 0x8000)
-				{
-					src2 |= 0xffff;
-				}
+				src2 = (INT32)(INT16)src2;
 			}
 
 			/* do the signed multiply */
@@ -1372,11 +1432,7 @@
 			}
 			else
 			{
-				src1 &= 0xffff;
-				if (src1 & 0x8000)
-				{
-					src1 |= 0xffff;
-				}
+				src1 = (INT32)(INT16)src1;
 			}
 
 			if (insn & 0x40)
@@ -1385,11 +1441,7 @@
 			}
 			else
 			{
-				src2 &= 0xffff;
-				if (src2 & 0x8000)
-				{
-					src2 |= 0xffff;
-				}
+				src2 = (INT32)(INT16)src2;
 			}
 
 			dst = (INT64)GET_REGISTER(cpustate, (insn>>12)&0xf);
@@ -1399,8 +1451,9 @@
 			dst += (INT64)src1 * (INT64)src2;
 
 			/* write back the result */
-			SET_REGISTER(cpustart, (insn>>12)&0xf, (UINT32)(dst&0xffffffff));
-			SET_REGISTER(cpustart, (insn>>16)&0xf, (UINT32)(dst>>32));
+			SET_REGISTER(cpustate, (insn>>12)&0xf, (UINT32)(dst&0xffffffff));
+			SET_REGISTER(cpustate, (insn>>16)&0xf, (UINT32)(dst>>32));
+			R15 += 4;
 		    }
 		    else if ((insn & 0x0ff00090) == 0x01600080)	/* SMULxy - v5 */
 		    {
@@ -1415,11 +1468,7 @@
 			}
 			else
 			{
-				src1 &= 0xffff;
-				if (src1 & 0x8000)
-				{
-					src1 |= 0xffff;
-				}
+				src1 = (INT32)(INT16)src1;
 			}
 
 			if (insn & 0x40)
@@ -1428,15 +1477,12 @@
 			}
 			else
 			{
-				src2 &= 0xffff;
-				if (src2 & 0x8000)
-				{
-					src2 |= 0xffff;
-				}
+				src2 = (INT32)(INT16)src2;
 			}
 
 			res = src1 * src2;
-			SET_REGISTER(cpustart, (insn>>16)&0xf, res);
+			SET_REGISTER(cpustate, (insn>>16)&0xf, res);
+			R15 += 4;
 		    }
 		    else if ((insn & 0x0ff000b0) == 0x012000a0)	/* SMULWy - v5 */
 		    {
@@ -1450,16 +1496,13 @@
 			}
 			else
 			{
-				src2 &= 0xffff;
-				if (src2 & 0x8000)
-				{
-					src2 |= 0xffff;
-				}
+				src2 = (INT32)(INT16)src2;
 			}
 
 			res = (INT64)src1 * (INT64)src2;
 			res >>= 16;
-			SET_REGISTER(cpustart, (insn>>16)&0xf, (UINT32)res);
+			SET_REGISTER(cpustate, (insn>>16)&0xf, (UINT32)res);
+			R15 += 4;
 		    }
 		    else if ((insn & 0x0ff000b0) == 0x01200080)	/* SMLAWy - v5 */
 		    {
@@ -1474,11 +1517,7 @@
 			}
 			else
 			{
-				src2 &= 0xffff;
-				if (src2 & 0x8000)
-				{
-					src2 |= 0xffff;
-				}
+				src2 = (INT32)(INT16)src2;
 			}
 
 			res = (INT64)src1 * (INT64)src2;
@@ -1491,7 +1530,8 @@
 			src3 += (INT32)res;
 
 			/* write the result back */
-			SET_REGISTER(cpustart, (insn>>16)&0xf, (UINT32)res);
+			SET_REGISTER(cpustate, (insn>>16)&0xf, (UINT32)src3);
+			R15 += 4;
 		    }
                     else
                     /* Multiply OR Swap OR Half Word Data Transfer */
@@ -1595,6 +1635,7 @@
                         R15 += 4;
                         ARM7_ICOUNT +=2;    /* Any unexecuted instruction only takes 1 cycle (page 193) */
             }
+            L_Done: ;
         }
 
         ARM7_CHECKIRQ;

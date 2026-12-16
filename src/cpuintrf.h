@@ -310,6 +310,7 @@ enum
 #endif
 #if (HAS_ARM7)
 	CPU_ARM7,
+	CPU_ARM946ES,
 #endif
 #if (HAS_SH2)
 	CPU_SH2,

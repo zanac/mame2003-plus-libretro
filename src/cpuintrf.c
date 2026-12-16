@@ -669,6 +669,7 @@ const struct cpu_interface cpuintrf[] =
 #endif
 #if (HAS_ARM7)
 	CPU0(ARM7,	   arm7, 	 5,  0,1.00,32,32ledw, 0,32,LE,2, 4	),
+	CPU0(ARM946ES, arm946es, 5,  0,1.00,32,32ledw, 0,32,LE,2, 4	),
 #endif
 #if (HAS_SH2)
 	CPU4(SH2,	   sh2, 	16,  0,1.00,32,32bedw,   0,32,BE,2, 2  ),
