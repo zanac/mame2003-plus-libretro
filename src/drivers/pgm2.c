@@ -32,6 +32,7 @@
 static data32_t *pgm2_sram;
 static data32_t *pgm2_mainram;
 static data32_t *pgm2_romboard_ram;		/* ddpdojt: RAM in place of the first 2MB of the program */
+static int pgm2_has_romboard_ram;
 static data32_t *pgm2_sp_videoram;
 static data32_t *pgm2_bg_videoram;
 static data32_t *pgm2_fg_videoram;
@@ -685,7 +686,7 @@ static WRITE32_HANDLER( pgm2_encryption_w )
 
 static void pgm2_decrypt_program(void)
 {
-	if (pgm2_romboard_ram)
+	if (pgm2_has_romboard_ram)
 	{
 		/* the ROM at 0x200000 gets decrypted as if it was there, even if the game
 		   has already copied it to the RAM, where it is properly decrypted */
@@ -697,7 +698,7 @@ static void pgm2_decrypt_program(void)
 
 static WRITE32_HANDLER( pgm2_encryption_do_w )
 {
-	if (pgm2_romboard_ram)
+	if (pgm2_has_romboard_ram)
 		igs036_decrypt_rom32(pgm2_encryption_table, pgm2_romboard_ram, 0x200000, 0);
 	pgm2_decrypt_program();
 	pgm2_has_decrypted = 1;
@@ -1315,6 +1316,125 @@ ROM_START( orleg2_101jp )
 ROM_END
 
 
+/* Knights of Valour 2 New Legend */
+
+#define KOV2NL_VIDEO_SOUND_ROMS \
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 ) \
+	ROM_LOAD( "ig-a3_text.u4",           0x00000000, 0x0200000, CRC(214530ff) SHA1(4231a02054b0345392a077042b95779fd45d6c22) ) \
+	\
+	ROM_REGION( 0x1000000, REGION_GFX2, 0 ) \
+	ROM_LOAD32_WORD( "ig-a3_bgl.u35",    0x00000000, 0x0800000, CRC(2d46b1f6) SHA1(ea8c805eda6292e86a642e9633d8fee7054d10b1) ) \
+	ROM_LOAD32_WORD( "ig-a3_bgh.u36",    0x00000002, 0x0800000, CRC(df710c36) SHA1(f826c3f496c4f17b46d18af1d8e02cac7b7027ac) ) \
+	\
+	ROM_REGION( 0x2000000, REGION_GFX3, 0 ) \
+	ROM_LOAD32_WORD( "ig-a3_bml.u12",    0x00000000, 0x1000000, CRC(0bf63836) SHA1(b8e4f1951f8074b475b795bd7840c5a375b6f5ef) ) \
+	ROM_LOAD32_WORD( "ig-a3_bmh.u16",    0x00000002, 0x1000000, CRC(4a378542) SHA1(5d06a8a8796285a786ebb690c34610f923ef5570) ) \
+	\
+	ROM_REGION( 0x4000000, REGION_GFX4, 0 ) \
+	ROM_LOAD32_WORD( "ig-a3_cgl.u18",    0x00000000, 0x2000000, CRC(8d923e1f) SHA1(14371cf385dd8857017d3111cd4710f4291b1ae2) ) \
+	ROM_LOAD32_WORD( "ig-a3_cgh.u26",    0x00000002, 0x2000000, CRC(5b6fbf3f) SHA1(d1f52e230b91ee6cde939d7c2b74da7fd6527e73) ) \
+	\
+	ROM_REGION( 0x2000000, REGION_SOUND1, ROMREGION_ERASEFF ) \
+	ROM_LOAD16_WORD_SWAP( "ig-a3_sp.u37", 0x00000000, 0x2000000, CRC(45cdf422) SHA1(8005d284bcee73cff37a147fcd1c3e9f039a7203) ) \
+	\
+	ROM_REGION( 0x10000, REGION_USER2, 0 ) \
+	ROM_LOAD( "gsyx_nvram",              0x00000000, 0x10000, CRC(22400c16) SHA1(f775a16299c30f2ce23d683161b910e06eff37c1) )
+
+#define KOV2NL_PROGRAM_302(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v302" #extension ".u7", 0x000000, 0x800000, CRC(b19cf540) SHA1(25da5804bbfd7ef2cdf5cc5aabaa803d18b98929) )	/* V302 08-12-03 15:27:34 */
+
+#define KOV2NL_PROGRAM_301(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v301" #extension ".u7", 0x000000, 0x800000, CRC(c4595c2c) SHA1(09e379556ef76f81a63664f46d3f1415b315f384) )	/* V301 08-09-09 09:44:53 */
+
+#define KOV2NL_PROGRAM_300(prefix, extension) \
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
+	ROM_LOAD( #prefix "_v300" #extension ".u7", 0x000000, 0x800000, CRC(08da7552) SHA1(303b97d7694405474c8133a259303ccb49db48b1) )	/* V300 08-08-06 18:21:23 */
+
+/* Region 0x00 - China */
+#define KOV2NL_INTERNAL_CHINA \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "gsyx_igs036_china.rom", 0x00000000, 0x0004000, CRC(e09fe4ce) SHA1(c0cac64ef8727cbe79d503ec4df66ddb6f2c925e) )	/* Core V100 China */ \
+	ROM_REGION( 0x108, REGION_USER3, 0 ) \
+	ROM_LOAD( "blank_gsyx_china.pg2", 0x000, 0x108, CRC(02842ae8) SHA1(a6cda633b09a706039a79b73db2c258094826f85) )
+
+/* Region 0x05 - Overseas */
+#define KOV2NL_INTERNAL_OVERSEA \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "kov2nl_igs036_oversea.rom", 0x00000000, 0x0004000, CRC(25ec60cd) SHA1(7dd12d2bc642bfa79520676fe5de458ce7d08ef6) )	/* Core V100 oversea */ \
+	ROM_REGION( 0x108, REGION_USER3, 0 ) \
+	ROM_LOAD( "blank_kov2nl_overseas_card.pg2", 0x000, 0x108, CRC(1155f01f) SHA1(60f7bed1461b362a3da687503cd72ed2d5e96f30) )
+
+ROM_START( kov2nl )
+	KOV2NL_INTERNAL_OVERSEA
+	KOV2NL_PROGRAM_302(kov2nl, fa)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov2nl_301 )
+	KOV2NL_INTERNAL_OVERSEA
+	KOV2NL_PROGRAM_301(kov2nl, fa)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov2nl_300 )
+	KOV2NL_INTERNAL_OVERSEA
+	KOV2NL_PROGRAM_300(kov2nl, fa)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov2nl_302cn )
+	KOV2NL_INTERNAL_CHINA
+	KOV2NL_PROGRAM_302(gsyx, cn)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov2nl_301cn )
+	KOV2NL_INTERNAL_CHINA
+	KOV2NL_PROGRAM_301(gsyx, cn)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov2nl_300cn )
+	KOV2NL_INTERNAL_CHINA
+	KOV2NL_PROGRAM_300(gsyx, cn)
+	KOV2NL_VIDEO_SOUND_ROMS
+ROM_END
+
+
+/* DoDonPachi Dai-Ou-Jou Tamashii */
+
+ROM_START( ddpdojt )
+	ROM_REGION( 0x04000, REGION_CPU1, 0 )
+	ROM_LOAD( "ddpdoj_igs036_china.rom", 0x00000000, 0x0004000, CRC(5db91464) SHA1(723d8086285805bd815e62120dfa9a4269bcd932) )	/* Core V100 China */
+
+	ROM_REGION32_LE( 0x0200000, REGION_USER1, 0 )
+	ROM_LOAD( "ddpdoj_v201cn.u4",        0x00000000, 0x0200000, CRC(89e4b760) SHA1(9fad1309da31d12a413731b416a8bbfdb304ed9e) )	/* V201 10-03-27 17:45:12 */
+
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 )
+	ROM_LOAD( "ddpdoj_text.u1",          0x00000000, 0x0200000, CRC(f18141d1) SHA1(a16e0a76bc926a158bb92dfd35aca749c569ef50) )
+
+	ROM_REGION( 0x2000000, REGION_GFX2, 0 )
+	ROM_LOAD32_WORD( "ddpdoj_bgl.u23",   0x00000000, 0x1000000, CRC(ff65fdab) SHA1(abdd5ca43599a2daa722547a999119123dd9bb28) )
+	ROM_LOAD32_WORD( "ddpdoj_bgh.u24",   0x00000002, 0x1000000, CRC(bb84d2a6) SHA1(a576a729831b5946287fa8f0d923016f43a9bedb) )
+
+	ROM_REGION( 0x1000000, REGION_GFX3, 0 )
+	ROM_LOAD32_WORD( "ddpdoj_mapl0.u13", 0x00000000, 0x800000, CRC(bcfbb0fc) SHA1(9ec478eba9905913cf997bd9b46c70c1ad383630) )
+	ROM_LOAD32_WORD( "ddpdoj_maph0.u15", 0x00000002, 0x800000, CRC(0cc75d4e) SHA1(6d1b5ef0fdebf1e84fa199b939ffa07b810b12c9) )
+
+	ROM_REGION( 0x2000000, REGION_GFX4, 0 )
+	ROM_LOAD32_WORD( "ddpdoj_spa0.u9",   0x00000000, 0x1000000, CRC(1232c1b4) SHA1(ecc1c549ae19d2f052a85fe4a993608aedf49a25) )
+	ROM_LOAD32_WORD( "ddpdoj_spb0.u18",  0x00000002, 0x1000000, CRC(6a9e2cbf) SHA1(8e0a4ea90f5ef534820303d62f0873f8ac9f080e) )
+
+	ROM_REGION( 0x1000000, REGION_SOUND1, ROMREGION_ERASEFF )
+	ROM_LOAD16_WORD_SWAP( "ddpdoj_wave0.u12", 0x00000000, 0x1000000, CRC(2b71a324) SHA1(f69076cc561f40ca564d804bc7bd455066f8d77c) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )
+	ROM_LOAD( "ddpdojt_sram",            0x00000000, 0x10000, CRC(af99e304) SHA1(e44fed22b902431298748eca84533f8685926afd) )
+ROM_END
+
+
 /***************************************************************************
 
   Game inits
@@ -1421,7 +1541,7 @@ static void pgm2_common_init(void)
 
 	pgm2_mainrom = (data32_t *)memory_region(REGION_USER1);
 	pgm2_mainrom_size = memory_region_length(REGION_USER1);
-	pgm2_romboard_ram = NULL;
+	pgm2_has_romboard_ram = 0;
 
 	/* store off a copy of the encrypted rom so we can restore it later when needed */
 	pgm2_encrypted_copy = auto_malloc(pgm2_mainrom_size);
@@ -1463,6 +1583,56 @@ static DRIVER_INIT( orleg2 )
 	install_mem_read32_handler(0, 0x20020114, 0x20020117, orleg2_speedup_r);
 }
 
+static READ32_HANDLER( kov2nl_speedup_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x10053a94 || pc == 0x1005332c || pc == 0x1005327c)
+	{
+		if (pgm2_mainram[0x20470 / 4] == 0x00 && pgm2_mainram[0x20474 / 4] == 0x00)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x20470 / 4];
+}
+
+static READ32_HANDLER( ddpdojt_speedup_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x10001a7e)
+	{
+		if (pgm2_mainram[0x00060 / 4] == 0x00 && pgm2_mainram[0x00064 / 4] == 0x00)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x00060 / 4];
+}
+
+static READ32_HANDLER( ddpdojt_speedup2_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x1008fefe || pc == 0x1008fbe8)
+	{
+		if ((pgm2_mainram[0x21e04 / 4] & 0x00ff0000) != 0)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x21e04 / 4];
+}
+
+static DRIVER_INIT( kov2nl )
+{
+	pgm2_common_init();
+	install_mem_read32_handler(0, 0x20020470, 0x20020473, kov2nl_speedup_r);
+}
+
+static DRIVER_INIT( ddpdojt )
+{
+	pgm2_common_init();
+	pgm2_has_romboard_ram = 1;
+	install_mem_read32_handler(0, 0x20000060, 0x20000063, ddpdojt_speedup_r);
+	install_mem_read32_handler(0, 0x20021e04, 0x20021e07, ddpdojt_speedup2_r);
+}
+
 
 /* Oriental Legend 2 - should be a V102 and V100 too */
 GAME( 2007, orleg2,       0,      pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V104, Oversea)" )
@@ -1474,3 +1644,14 @@ GAME( 2007, orleg2_101cn, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Huatong licens
 GAME( 2007, orleg2_104jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V104, Japan)" )
 GAME( 2007, orleg2_103jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V103, Japan)" )
 GAME( 2007, orleg2_101jp, orleg2, pgm2, pgm2, orleg2, ROT0, "IGS (Alta license)", "Saiyuu Shakuyakuden 2 (V101, Japan)" )
+
+/* Knights of Valour 2 New Legend */
+GAME( 2008, kov2nl,       0,      pgm2, pgm2, kov2nl, ROT0, "IGS", "Knights of Valour 2 New Legend / Sanguo Zhan Ji 2 Guang Sao Yu Jun (V302, Oversea)" )
+GAME( 2008, kov2nl_301,   kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS", "Knights of Valour 2 New Legend / Sanguo Zhan Ji 2 Guang Sao Yu Jun (V301, Oversea)" )
+GAME( 2008, kov2nl_300,   kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS", "Knights of Valour 2 New Legend / Sanguo Zhan Ji 2 Guang Sao Yu Jun (V300, Oversea)" )
+GAME( 2008, kov2nl_302cn, kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS (Huatong license)", "Sanguo Zhan Ji 2 Gaishi Yingxiong (V302, China)" )
+GAME( 2008, kov2nl_301cn, kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS (Huatong license)", "Sanguo Zhan Ji 2 Gaishi Yingxiong (V301, China)" )
+GAME( 2008, kov2nl_300cn, kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS (Huatong license)", "Sanguo Zhan Ji 2 Gaishi Yingxiong (V300, China)" )
+
+/* DoDonPachi Dai-Ou-Jou Tamashii: the first 2MB of the program space is RAM */
+GAME( 2010, ddpdojt,      0,      pgm2_ramrom, pgm2, ddpdojt, ROT270, "IGS / Cave (Tong Li Animation license)", "DoDonPachi Dai-Ou-Jou Tamashii (V201, China)" )

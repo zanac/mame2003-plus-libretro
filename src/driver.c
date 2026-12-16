@@ -6325,6 +6325,13 @@ Other Sun games
 	DRIVER( orleg2_104jp ) /* (c) 2007 IGS */
 	DRIVER( orleg2_103jp ) /* (c) 2007 IGS */
 	DRIVER( orleg2_101jp ) /* (c) 2007 IGS */
+	DRIVER( kov2nl )       /* (c) 2008 IGS */
+	DRIVER( kov2nl_301 )   /* (c) 2008 IGS */
+	DRIVER( kov2nl_300 )   /* (c) 2008 IGS */
+	DRIVER( kov2nl_302cn ) /* (c) 2008 IGS */
+	DRIVER( kov2nl_301cn ) /* (c) 2008 IGS */
+	DRIVER( kov2nl_300cn ) /* (c) 2008 IGS */
+	DRIVER( ddpdojt )      /* (c) 2010 IGS / Cave */
 
 
   DRIVER( ddp2 )      /* (c) 2001 IGS */
