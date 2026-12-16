@@ -6677,6 +6677,11 @@ Other Sun games
 	DRIVER( malzak )
 	DRIVER( supertnk )	/* (c) 1981 VIDEO GAMES GmbH, W.-GERMANY */
 	DRIVER( crospang )
+	DRIVER( heuksun )
+	DRIVER( bestri )
+	DRIVER( bestria )
+	DRIVER( pitapat )
+	DRIVER( pitapata )
 	DRIVER( funybubl )	/* Comad Industries */
 
 	/* Neo Geo games */
