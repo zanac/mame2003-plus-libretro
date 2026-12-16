@@ -41,38 +41,41 @@ static WRITE16_HANDLER( crospang_tilebank_data_w )
 	tilemap_mark_all_tiles_dirty(bg_layer);
 }
 
-static WRITE16_HANDLER( crospang_fg_scrolly_w ) { tilemap_set_scrolly(fg_layer, 0, data + 8); }
-static WRITE16_HANDLER( crospang_bg_scrolly_w ) { tilemap_set_scrolly(bg_layer, 0, data + 8); }
-static WRITE16_HANDLER( crospang_fg_scrollx_w ) { tilemap_set_scrollx(fg_layer, 0, data); }
-static WRITE16_HANDLER( crospang_bg_scrollx_w ) { tilemap_set_scrollx(bg_layer, 0, data + 4); }
+/* fg x, fg y, bg x, bg y: kept here for the save states and applied when drawing */
+static INT32 crospang_scroll[4];
+
+static WRITE16_HANDLER( crospang_fg_scrolly_w ) { crospang_scroll[1] = data + 8; }
+static WRITE16_HANDLER( crospang_bg_scrolly_w ) { crospang_scroll[3] = data + 8; }
+static WRITE16_HANDLER( crospang_fg_scrollx_w ) { crospang_scroll[0] = data; }
+static WRITE16_HANDLER( crospang_bg_scrollx_w ) { crospang_scroll[2] = data + 4; }
 
 /* Bestri performs some unusual operations on the scroll values before writing them */
 static WRITE16_HANDLER( bestri_bg_scrolly_w )
 {
 	/* addi.w #$1f8, D0 / eori.w #$154, D0 */
 	int scroll = (data & 0x3ff) ^ 0x0155;
-	tilemap_set_scrolly(bg_layer, 0, -scroll + 7);
+	crospang_scroll[3] = -scroll + 7;
 }
 
 static WRITE16_HANDLER( bestri_fg_scrolly_w )
 {
 	/* addi.w #$1f8, D0 / eori.w #$aa, D0 */
 	int scroll = (data & 0x3ff) ^ 0x00ab;
-	tilemap_set_scrolly(fg_layer, 0, -scroll + 7);
+	crospang_scroll[1] = -scroll + 7;
 }
 
 static WRITE16_HANDLER( bestri_fg_scrollx_w )
 {
 	/* addi.w #$400, D1 / eori.w #$1e0, D1 */
 	int scroll = (data & 0x3ff) ^ 0x1e1;
-	tilemap_set_scrollx(fg_layer, 0, scroll - 1);
+	crospang_scroll[0] = scroll - 1;
 }
 
 static WRITE16_HANDLER( bestri_bg_scrollx_w )
 {
 	/* addi.w #$3fc, D1 / eori.w #$3c0, D1 */
 	int scroll = (data & 0x3ff) ^ 0x3c1;
-	tilemap_set_scrollx(bg_layer, 0, scroll + 3);
+	crospang_scroll[2] = scroll + 3;
 }
 
 static WRITE16_HANDLER( crospang_fg_videoram_w )
@@ -112,7 +115,7 @@ static void get_fg_tile_info(int tile_index)
       -yx-------------  flip y, flip x
    1  cccccccccccccccc  tile, of the bottom one (top one if flipped)
    2  -------xxxxxxxxx  x
-      --ccccc---------  colour */
+      -ccccccc--------  colour */
 static void crospang_draw_sprites(struct mame_bitmap *bitmap, const struct rectangle *cliprect)
 {
 	int offs;
@@ -127,7 +130,7 @@ static void crospang_draw_sprites(struct mame_bitmap *bitmap, const struct recta
 			continue;
 
 		x = spriteram16[offs + 2];
-		colour = (x >> 9) & 0x1f;
+		colour = (x >> 9) & 0x7f;
 		fx = y & 0x2000;
 		fy = y & 0x4000;
 		multi = (1 << ((y & 0x0600) >> 9)) - 1;
@@ -172,11 +175,17 @@ static VIDEO_START( crospang )
 
 	state_save_register_UINT8("crospang", 0, "tilebank", crospang_tilebank, 4);
 	state_save_register_UINT8("crospang", 0, "tilebankselect", &crospang_tilebankselect, 1);
+	state_save_register_INT32("crospang", 0, "scroll", crospang_scroll, 4);
 	return 0;
 }
 
 static VIDEO_UPDATE( crospang )
 {
+	tilemap_set_scrollx(fg_layer, 0, crospang_scroll[0]);
+	tilemap_set_scrolly(fg_layer, 0, crospang_scroll[1]);
+	tilemap_set_scrollx(bg_layer, 0, crospang_scroll[2]);
+	tilemap_set_scrolly(bg_layer, 0, crospang_scroll[3]);
+
 	tilemap_draw(bitmap, cliprect, bg_layer, 0, 0);
 	tilemap_draw(bitmap, cliprect, fg_layer, 0, 0);
 	crospang_draw_sprites(bitmap, cliprect);
@@ -189,6 +198,7 @@ static MACHINE_INIT( crospang )
 	crospang_tilebank[2] = 0x02;
 	crospang_tilebank[3] = 0x03;
 	crospang_tilebankselect = 0;
+	memset(crospang_scroll, 0, sizeof(crospang_scroll));
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 }
 
