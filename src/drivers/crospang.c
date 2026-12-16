@@ -655,7 +655,7 @@ static MACHINE_DRIVER_START( crospang )
 	MDRV_CPU_PORTS(crospang_sound_readport,crospang_sound_writeport)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(0)
+	MDRV_VBLANK_DURATION(8854)	/* 272 of the 512 lines, as the screen of current MAME */
 	MDRV_MACHINE_INIT(crospang)
 
 	/* video hardware */
