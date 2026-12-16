@@ -488,6 +488,25 @@ VIDEO_START( pangpang )
 	return 0;
 }
 
+VIDEO_START( sdfight )
+{
+	/* 64x64 for the 8x8 layer, as in current MAME: the fighting screens use the lower half */
+	pf1_tilemap =     tilemap_create(get_fg_tile_info, tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,64);
+	pf1_alt_tilemap = tilemap_create(get_bg1_tile_info,tumblep_scan,TILEMAP_TRANSPARENT,16,16,64,32);
+	pf2_tilemap =     tilemap_create(get_bg2_tile_info,tumblep_scan,TILEMAP_OPAQUE,     16,16,64,32);
+
+	if (!pf1_tilemap || !pf1_alt_tilemap || !pf2_tilemap)
+		return 1;
+
+	tilemap_set_transparent_pen(pf1_tilemap,0);
+	tilemap_set_transparent_pen(pf1_alt_tilemap,0);
+	bcstory_tilebank = 0;
+
+	tumblep_register_state();
+
+	return 0;
+}
+
 VIDEO_START( tumblep )
 {
 	pf1_tilemap =     tilemap_create(get_fg_tile_info, tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);
@@ -730,7 +749,7 @@ VIDEO_UPDATE( sdfight )
 	tilemap_set_scrollx( pf1_alt_tilemap,0, tumblep_control_0[1]+offs2 );
 	tilemap_set_scrolly( pf1_alt_tilemap,0, tumblep_control_0[2]-16 );
 	tilemap_set_scrollx( pf2_tilemap,0, tumblep_control_0[3]+offs );
-	tilemap_set_scrolly( pf2_tilemap,0, tumblep_control_0[4]-16 );
+	tilemap_set_scrolly( pf2_tilemap,0, tumblep_control_0[4] ); /* only the foreground has the offset */
 
 	tilemap_draw(bitmap,cliprect,pf2_tilemap,0,0);
 	if (tumblep_control_0[6]&0x80)

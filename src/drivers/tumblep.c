@@ -142,6 +142,7 @@ VIDEO_UPDATE( semicom_altoffsets );
 VIDEO_UPDATE( bcstory );
 VIDEO_UPDATE( semibase );
 VIDEO_START( pangpang );
+VIDEO_START( sdfight );
 VIDEO_START( suprtrio );
 VIDEO_UPDATE( suprtrio );
 VIDEO_UPDATE( sdfight );
@@ -372,7 +373,7 @@ static MEMORY_WRITE16_START( htchctch_writemem )
 	{ 0x18000c, 0x18000d, MWA16_NOP },
 	{ 0x1a0000, 0x1a0fff, MWA16_RAM },
 	{ 0x300000, 0x30000f, tumblep_control_0_w },
-	{ 0x320000, 0x320fff, tumblep_pf1_data_w, &tumblep_pf1_data },
+	{ 0x320000, 0x321fff, tumblep_pf1_data_w, &tumblep_pf1_data }, /* 64x64 tiles of 8x8, or 64x32 of 16x16 */
 	{ 0x322000, 0x322fff, tumblep_pf2_data_w, &tumblep_pf2_data },
 	{ 0x341000, 0x342fff, MWA16_RAM }, /* extra ram? */
 MEMORY_END
@@ -2343,6 +2344,7 @@ MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START( sdfight )
 	MDRV_IMPORT_FROM(htchctch)
+	MDRV_VIDEO_START( sdfight )
 	MDRV_VIDEO_UPDATE( sdfight )
 MACHINE_DRIVER_END
 
@@ -3605,7 +3607,7 @@ GAME( 1996, fncywld,  0,       fncywld,   fncywld,  fncywld,  ROT0, "Unico",   "
 GAME( 1996, magipur,  0,       magipur,   magipur,  magipur,  ROT0, "Unico",   "Magic Purple" )
 GAME( 1995, htchctch, 0,       htchctch,  htchctch, htchctch, ROT0, "SemiCom", "Hatch Catch" ) /* not 100% sure about gfx offsets */
 GAME( 1995, cookbib,  0,       cookbib,   cookbib,  htchctch, ROT0, "SemiCom", "Cookie & Bibi" ) /* not 100% sure about gfx offsets */
-GAMEX(1995, chokchok, 0,       cookbib,   chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS ) /* corruption during attract mode (tmap disable?) */
+GAMEX(1995, chokchok, 0,       htchctch,  chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS ) /* corruption during attract mode (tmap disable?) */
 GAMEX(1997, bcstry,   0,       bcstory,   bcstory,  bcstory,  ROT0, "SemiCom", "B.C. Story (set 1)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
 GAMEX(1997, bcstrya,  bcstry,  bcstory,   bcstory,  bcstory,  ROT0, "SemiCom", "B.C. Story (set 2)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
 GAME( 1996, sdfight,  0,       sdfight,   sdfight,  bcstory,  ROT0, "SemiCom", "SD Fighter (Korea)")
