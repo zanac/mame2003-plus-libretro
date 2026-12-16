@@ -10,6 +10,7 @@ Headless comparison of the core with a reference MAME (0.264 here).
 - `cmp.py GAME [TAG]`: frames (best core frame within 8 frames, offset reported) and audio.
 - `both.sh GAME [COINPORT PLAYPORT]`: attract and simulated play, core and MAME, then `cmp.py`.
 - `sstest.sh GAME`: save states, in the same session and loaded by a new process.
+- `regr.sh GAME [COINPORT PLAYPORT]`: `both.sh`, then the same attract run with a build of master.
 - `perf.sh GAME...`: unthrottled speed of the core and of MAME.
 - `side.py GAME[.TAG] FRAME...`: core, MAME and difference side by side.
 - `m2c.py FILE.cpp ports|roms NAME...`: MAME INPUT_PORTS / ROM_START blocks to MAME 0.78 syntax.
