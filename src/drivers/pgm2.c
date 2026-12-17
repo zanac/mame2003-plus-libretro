@@ -19,7 +19,8 @@
   The games boot from the internal ROM, which uploads the decryption key
   of the external program and the key of the sprite mask data.
 
-  Not emulated: the IC cards (the games run without one).
+  The IC cards of the players are kept in the NVRAM file; a switch of the
+  driver inserts or removes them (default: not inserted).
 
 ***************************************************************************/
 
@@ -81,6 +82,11 @@ static INT32 pgm2_module_clk_cnt;
 static UINT8 pgm2_module_rcv_buf[10];
 static UINT8 pgm2_module_send_buf[9];
 static int pgm2_bank_offset;			/* of the banked part of the program, in bytes */
+
+/* IC cards: 0x100 bytes of data, 4 of protection, 4 of security */
+#define PGM2_CARD_SIZE	0x108
+static UINT8 pgm2_card_data[4][PGM2_CARD_SIZE];
+static UINT8 pgm2_card_authenticated[4];
 
 /* palette: sprites 0x0000-0x0fff, background 0x1000-0x17ff, text 0x1800-0x19ff */
 #define PGM2_SP_PALBASE		0x0000
@@ -741,14 +747,67 @@ static WRITE32_HANDLER( pgm2_shareram_w )
 	if (!(mem_mask & 0x00ff0000))	s[1] = data >> 16;
 }
 
+/***************************************************************************
+
+  IC cards (pgm2_memcard.cpp in current MAME)
+
+  One card per player, kept with the SRAM in the NVRAM file and created
+  from the blank card of the game. The "IC Cards" switch of the driver
+  inserts or removes the four cards; the sets without a blank card (the
+  Oversea and Japan Oriental Legend 2, DoDonPachi Dai-Ou-Jou Tamashii) do
+  not use them.
+
+***************************************************************************/
+
+static int pgm2_card_present(int card)
+{
+	return (readinputport(4) & 1) && memory_region(REGION_USER3);
+}
+
+static void pgm2_card_auth(int card, UINT8 p1, UINT8 p2, UINT8 p3)
+{
+	UINT8 *security = &pgm2_card_data[card][0x104];
+
+	if (security[0] & 7)
+	{
+		if (security[1] == p1 && security[2] == p2 && security[3] == p3)
+		{
+			pgm2_card_authenticated[card] = 1;
+			security[0] = 7;
+		}
+		else
+		{
+			pgm2_card_authenticated[card] = 0;
+			security[0] >>= 1;	/* hacky */
+			if (security[0] & 7)
+				usrintf_showmessage("Wrong IC Card password !!!");
+			else
+				usrintf_showmessage("Wrong IC Card password, card was locked!!!");
+		}
+	}
+}
+
+static void pgm2_card_write(int card, int offset, UINT8 data)
+{
+	offset &= 0xff;
+	if (pgm2_card_authenticated[card] && (offset >= 0x20 || (pgm2_card_data[card][0x100 + (offset >> 3)] & (1 << (offset & 7)))))
+		pgm2_card_data[card][offset] = data;
+}
+
+static UINT8 pgm2_card_read_sec(int card, int offset)
+{
+	if (!pgm2_card_authenticated[card])
+		return 0xff;	/* guess */
+	return pgm2_card_data[card][0x104 + offset];
+}
+
 static void pgm2_mcu_interrupt(int param)
 {
 	aic_set_irq(3, ASSERT_LINE);
 }
 
 /* "MPU" MCU HLE: the command delays are far from correct, the results are
-   probably incorrect except for the explicitly checked bytes. No IC card is
-   inserted: the card commands answer 'no card' (0xf4). */
+   probably incorrect except for the explicitly checked bytes */
 static void pgm2_mcu_command(int is_command)
 {
 	UINT8 cmd = pgm2_mcu_regs[0] & 0xff;
@@ -756,6 +815,11 @@ static void pgm2_mcu_command(int is_command)
 	if (is_command)
 	{
 		UINT8 status = 0xf7;	/* "command accepted" status */
+		UINT8 arg1 = pgm2_mcu_regs[0] >> 8;
+		UINT8 arg2 = pgm2_mcu_regs[0] >> 16;
+		UINT8 arg3 = pgm2_mcu_regs[0] >> 24;
+		int card = arg1 & 3;
+		int i;
 
 		pgm2_mcu_last_cmd = cmd;
 		switch (cmd)
@@ -786,10 +850,90 @@ static void pgm2_mcu_command(int is_command)
 				break;
 			}
 
-			/* C0-C9 commands are the IC card comms: no card */
-			case 0xc0: case 0xc1: case 0xc2: case 0xc3: case 0xc4:
-			case 0xc5: case 0xc6: case 0xc7: case 0xc8: case 0xc9:
-				status = 0xf4;
+			/* C0-C9 commands are the IC card RW comms. result: F7 - ok, F4 - no card */
+			case 0xc0:	/* insert card or/and check card presence */
+			case 0xc1:	/* check ready/busy ? */
+				if (!pgm2_card_present(card))
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc2:	/* read data to shared RAM */
+				for (i = 0; i < arg3; i++)
+				{
+					if (pgm2_card_present(card))
+						pgm2_shareram[((i & 0x7f) + (~pgm2_share_bank & 1) * 128)] = pgm2_card_data[card][(arg2 + i) & 0xff];
+					else
+						status = 0xf4;
+				}
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc3:	/* save data from shared RAM */
+				for (i = 0; i < arg3; i++)
+				{
+					if (pgm2_card_present(card))
+						pgm2_card_write(card, arg2 + i, pgm2_shareram[(i & 0x7f) + (~pgm2_share_bank & 1) * 128]);
+					else
+						status = 0xf4;
+				}
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc4:	/* presumable read security mem (password only?) */
+				if (pgm2_card_present(card))
+					pgm2_mcu_result1 = pgm2_card_read_sec(card, 1) | (pgm2_card_read_sec(card, 2) << 8) | (pgm2_card_read_sec(card, 3) << 16);
+				else
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc5:	/* write security mem */
+				if (pgm2_card_present(card))
+				{
+					if (pgm2_card_authenticated[card])
+						pgm2_card_data[card][0x104 + (arg2 & 3)] = arg3;
+				}
+				else
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc6:	/* presumable write protection mem */
+				if (pgm2_card_present(card))
+				{
+					if (pgm2_card_authenticated[card])
+						pgm2_card_data[card][0x100 + (arg2 & 3)] &= arg3;
+				}
+				else
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc7:	/* read protection mem */
+				if (pgm2_card_present(card))
+				{
+					const UINT8 *prot = &pgm2_card_data[card][0x100];
+					pgm2_mcu_result1 = prot[0] | (prot[1] << 8) | (prot[2] << 16) | ((UINT32)prot[3] << 24);
+				}
+				else
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc8:	/* write data mem */
+				if (pgm2_card_present(card))
+					pgm2_card_write(card, arg2, arg3);
+				else
+					status = 0xf4;
+				pgm2_mcu_result0 = cmd;
+				break;
+
+			case 0xc9:	/* card authentication */
+				if (pgm2_card_present(card))
+					pgm2_card_auth(card, arg2, arg3, pgm2_mcu_regs[1] & 0xff);
+				else
+					status = 0xf4;
 				pgm2_mcu_result0 = cmd;
 				break;
 
@@ -1309,6 +1453,11 @@ INPUT_PORTS_START( pgm2 )
 	PORT_DIPNAME( 0x8000, 0x8000, "Debug" )	/* SW1:8 */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+
+	PORT_START	/* fake: the IC cards of the four players, inserted or not */
+	PORT_DIPNAME( 0x0001, 0x0000, "IC Cards" )
+	PORT_DIPSETTING(      0x0000, "Not inserted" )
+	PORT_DIPSETTING(      0x0001, "Inserted" )
 INPUT_PORTS_END
 
 
@@ -1363,6 +1512,7 @@ static MACHINE_INIT( pgm2 )
 	memcpy(pgm2_mainrom, pgm2_encrypted_copy, pgm2_mainrom_size);
 	pgm2_has_decrypted = 0;
 	pgm2_has_decrypted_kov3_module = 0;
+	memset(pgm2_card_authenticated, 0, sizeof(pgm2_card_authenticated));
 
 	pgm2_pio_out_data = 0;
 	pgm2_module_prev_state = 0;
@@ -1377,11 +1527,12 @@ static MACHINE_INIT( pgm2 )
 	ymz770_reset_chip();
 }
 
-/* the SRAM is kept as bytes in the file */
+/* the SRAM is kept as bytes in the file, followed by the four IC cards */
 static NVRAM_HANDLER( pgm2 )
 {
 	UINT8 *buf = malloc(0x10000);
 	int i;
+	int cards = 0;
 
 	if (!buf)
 		return;
@@ -1391,16 +1542,29 @@ static NVRAM_HANDLER( pgm2 )
 		for (i = 0; i < 0x10000; i++)
 			buf[i] = pgm2_sram[i / 4] >> ((i & 3) * 8);
 		mame_fwrite(file, buf, 0x10000);
+		mame_fwrite(file, pgm2_card_data, sizeof(pgm2_card_data));
 	}
 	else
 	{
 		if (file)
+		{
 			mame_fread(file, buf, 0x10000);
+			cards = mame_fread(file, pgm2_card_data, sizeof(pgm2_card_data)) == sizeof(pgm2_card_data);
+		}
 		else
 			memcpy(buf, memory_region(REGION_USER2), 0x10000);	/* factory default */
 
 		for (i = 0; i < 0x10000; i += 4)
 			pgm2_sram[i / 4] = buf[i] | (buf[i + 1] << 8) | (buf[i + 2] << 16) | ((data32_t)buf[i + 3] << 24);
+
+		/* new cards: they must contain valid defaults for each game / region */
+		if (!cards)
+		{
+			memset(pgm2_card_data, 0, sizeof(pgm2_card_data));
+			if (memory_region(REGION_USER3))
+				for (i = 0; i < 4; i++)
+					memcpy(pgm2_card_data[i], memory_region(REGION_USER3), PGM2_CARD_SIZE);
+		}
 	}
 	free(buf);
 }
@@ -1881,6 +2045,8 @@ static void pgm2_register_state(void)
 	state_save_register_UINT8("pgm2", 0, "shareram", pgm2_shareram, 0x100);
 	state_save_register_UINT32("pgm2", 0, "vidregs", pgm2_vidregs, 0x40 / 4);
 	state_save_register_UINT32("pgm2", 0, "lineram", pgm2_lineram, 0x400 / 4);
+	state_save_register_UINT8("pgm2", 0, "card_data", &pgm2_card_data[0][0], sizeof(pgm2_card_data));
+	state_save_register_UINT8("pgm2", 0, "card_authenticated", pgm2_card_authenticated, 4);
 	state_save_register_UINT8("pgm2", 0, "has_decrypted_kov3_module", &pgm2_has_decrypted_kov3_module, 1);
 	state_save_register_UINT32("pgm2", 0, "pio_out_data", &pgm2_pio_out_data, 1);
 	state_save_register_UINT8("pgm2", 0, "module_sum_read", &pgm2_module_sum_read, 1);
