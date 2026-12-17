@@ -43,6 +43,7 @@
 {
     UINT32 pc;
     UINT32 insn;
+    const UINT32 *fetch;
     arm_state *cpustate = &arm7_state;
 
     do
@@ -62,7 +63,10 @@
 	    {
 	    	raddr = arm7_tlb_translate(cpustate, raddr);
 	    }
-            insn = cpu_readmem32ledw_word(raddr);
+            if (cpustate->archRev >= 5 && (fetch = arm946es_fetch(raddr)) != NULL)
+                insn = (*fetch >> ((raddr & 2) * 8)) & 0xffff;
+            else
+                insn = cpu_readmem32ledw_word(raddr);
             /* ARM7TDMI only: on the v5 cores every instruction takes 3 cycles, as in current MAME */
             if (cpustate->archRev < 5)
                 ARM7_ICOUNT -= (3 - thumbCycles[insn >> 8]);
@@ -1220,7 +1224,10 @@
 	    {
 	    	pc = arm7_tlb_translate(cpustate, pc);
 	    }
-            insn = cpu_readmem32ledw_dword(pc);
+            if (cpustate->archRev >= 5 && (fetch = arm946es_fetch(pc)) != NULL)
+                insn = *fetch;
+            else
+                insn = cpu_readmem32ledw_dword(pc);
 
             /* process condition codes for this instruction */
             switch (insn >> INSN_COND_SHIFT)
@@ -1640,7 +1647,11 @@
             L_Done: ;
         }
 
-        ARM7_CHECKIRQ;
+        /* only look at the exceptions when one is pending */
+        if (cpustate->pendingIrq | cpustate->pendingFiq | cpustate->pendingAbtD | cpustate->pendingAbtP | cpustate->pendingUnd | cpustate->pendingSwi)
+        {
+            ARM7_CHECKIRQ;
+        }
 
         /* All instructions remove 3 cycles.. Others taking less / more will have adjusted this # prior to here */
         ARM7_ICOUNT -= 3;

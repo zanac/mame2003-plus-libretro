@@ -118,6 +118,25 @@ INLINE UINT8 *arm946es_tcm(arm_state *cpustate, UINT32 addr)
 	return NULL;
 }
 
+/* ARM946E-S opcode fetch: the instructions are read straight from the
+   memory of the 4KB page of the PC when it is plain memory (ROM, RAM, a
+   bank), without going through the memory system. As in current MAME the
+   fetch does not see the tightly coupled memories. */
+static UINT32 arm946es_fetch_page = 1;	/* not a page address: nothing cached */
+static const UINT8 *arm946es_fetch_base;
+
+INLINE const UINT32 *arm946es_fetch(UINT32 addr)
+{
+	if ((addr & ~0xfff) != arm946es_fetch_page)
+	{
+		arm946es_fetch_page = addr & ~0xfff;
+		arm946es_fetch_base = memory_get_read_ptr(cpu_getactivecpu(), arm946es_fetch_page);
+	}
+	if (!arm946es_fetch_base)
+		return NULL;
+	return (const UINT32 *)(arm946es_fetch_base + (addr & 0xffc));
+}
+
 /* no MMU on the ARM7TDMI: the core only calls this when one is enabled */
 INLINE UINT32 arm7_tlb_translate(arm_state *cpustate, UINT32 vaddr)
 {
@@ -252,6 +271,7 @@ static void arm946es_rt_w_callback(void *unused, UINT32 offset, UINT32 data, UIN
 
 static void arm946es_postload(void)
 {
+	arm946es_fetch_page = 1;
 	arm946es_refresh_tcm(&arm7_state);
 }
 
@@ -283,6 +303,7 @@ void arm946es_reset(void *param)
 	arm_state *cpustate = &arm7_state;
 
 	arm7_core_reset(cpustate);
+	arm946es_fetch_page = 1;
 	cpustate->cp15_control = 0x78;
 	cpustate->cp15_itcm_reg = cpustate->cp15_dtcm_reg = 0;
 	arm946es_refresh_tcm(cpustate);

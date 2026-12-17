@@ -311,9 +311,11 @@ static UINT32 pgm2_sprites_mask_mask;
 static UINT32 pgm2_sprites_colour_mask;
 static int pgm2_colour_banks;			/* kof98umh: only two of the four 128MB banks of colour data are populated */
 static struct rectangle pgm2_spr_clip;
+static UINT8 pgm2_sprite_line_used[256];	/* bit 0: sprites of priority 0 on the line, bit 1: of priority 1 */
 
+/* the lines outside of the visible area are not drawn at all */
 #define PGM2_SPRITE_PIXEL(palette_offset, rx, ry, pal) \
-	if ((rx) >= pgm2_spr_clip.min_x && (rx) <= pgm2_spr_clip.max_x && (ry) >= pgm2_spr_clip.min_y && (ry) <= pgm2_spr_clip.max_y) \
+	if ((rx) >= pgm2_spr_clip.min_x && (rx) <= pgm2_spr_clip.max_x) \
 		pgm2_sprite_bitmap[((ry) << 9) + (rx)] = (pgm2_sprites_colour[palette_offset] & 0x3f) + ((pal) * 0x40);
 
 static UINT32 pgm2_popcount(UINT32 v)
@@ -329,6 +331,59 @@ static void pgm2_draw_sprite_chunk(UINT32 *palette_offset, int x, int realy, UIN
 	int xchunk, i;
 	UINT32 poffs = *palette_offset;
 	int rxd = *realxdraw;
+
+	/* not zoomed, the usual case: one pixel for every bit of the mask (all the
+	   bits kept when shrinking, or one repeat and no bit added when growing) */
+	if ((repeats == 0 && zoomx_bits == 0xffffffff) || (repeats == 1 && zoomx_bits == 0))
+	{
+		int px = x + rxd;
+		int last = px + 31 * realdraw_inc;
+		int lo = (realdraw_inc > 0) ? px : last;
+		int hi = (realdraw_inc > 0) ? last : px;
+
+		if (hi < pgm2_spr_clip.min_x || lo > pgm2_spr_clip.max_x)
+		{
+			/* out of the screen: only step over the colour data */
+			poffs = (poffs + palette_inc * (int)pgm2_popcount(maskdata)) & pgm2_sprites_colour_mask;
+		}
+		else
+		{
+			UINT16 *dst = &pgm2_sprite_bitmap[(realy << 9) + px];
+			UINT16 palbase = pal * 0x40;
+			int clipped = (lo < pgm2_spr_clip.min_x || hi > pgm2_spr_clip.max_x);
+
+			if (palette_inc == -1)
+			{
+				/* from bit 0 up */
+				for ( ; maskdata; maskdata >>= 1, dst += realdraw_inc, px += realdraw_inc)
+				{
+					if (maskdata & 1)
+					{
+						if (!clipped || (px >= pgm2_spr_clip.min_x && px <= pgm2_spr_clip.max_x))
+							*dst = (pgm2_sprites_colour[poffs] & 0x3f) + palbase;
+						poffs = (poffs - 1) & pgm2_sprites_colour_mask;
+					}
+				}
+			}
+			else
+			{
+				/* from bit 31 down */
+				for ( ; maskdata; maskdata <<= 1, dst += realdraw_inc, px += realdraw_inc)
+				{
+					if (maskdata & 0x80000000)
+					{
+						if (!clipped || (px >= pgm2_spr_clip.min_x && px <= pgm2_spr_clip.max_x))
+							*dst = (pgm2_sprites_colour[poffs] & 0x3f) + palbase;
+						poffs = (poffs + 1) & pgm2_sprites_colour_mask;
+					}
+				}
+			}
+		}
+
+		*palette_offset = poffs;
+		*realxdraw = rxd + 32 * realdraw_inc;
+		return;
+	}
 
 	for (xchunk = 0; xchunk < 32; xchunk++)
 	{
@@ -394,6 +449,9 @@ static void pgm2_draw_sprite_line(UINT32 *mask_offset, UINT32 *palette_offset, i
 	if (flipx ^ reverse)
 		realxdraw = (pgm2_popcount(zoomx_bits) * sizex) - 1;
 
+	if (draw)
+		pgm2_sprite_line_used[realy] |= (pal & 0x40) ? 2 : 1;
+
 	for (xdraw = 0; xdraw < sizex; xdraw++)
 	{
 		const UINT8 *m = &pgm2_sprites_mask[*mask_offset];
@@ -446,11 +504,16 @@ static void pgm2_draw_sprites(void)
 
 	pgm2_spr_clip = Machine->visible_area;
 
-	for (y = pgm2_spr_clip.min_y; y <= pgm2_spr_clip.max_y; y++)
+	/* clear the lines used by the last frame */
+	for (y = 0; y < 256; y++)
 	{
-		UINT16 *dst = &pgm2_sprite_bitmap[(y << 9) + pgm2_spr_clip.min_x];
-		for (i = pgm2_spr_clip.min_x; i <= pgm2_spr_clip.max_x; i++)
-			*dst++ = 0x8000;
+		if (pgm2_sprite_line_used[y])
+		{
+			UINT16 *dst = &pgm2_sprite_bitmap[y << 9];
+			for (i = 0; i < 512; i++)
+				*dst++ = 0x8000;
+			pgm2_sprite_line_used[y] = 0;
+		}
 	}
 
 	for (i = 0; i < 0x2000 / 4; i += 4)
@@ -562,12 +625,17 @@ static void pgm2_copy_sprites_from_bitmap(struct mame_bitmap *bitmap, const stru
 	const pen_t *paldata = &Machine->pens[PGM2_SP_PALBASE];
 	int x, y;
 
+	int used = pri ? 2 : 1;
+
 	pri <<= 12;
 
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
 	{
 		const UINT16 *src = &pgm2_sprite_bitmap[y << 9];
 		UINT16 *dst = (UINT16 *)bitmap->line[y];
+
+		if (!(pgm2_sprite_line_used[y] & used))
+			continue;
 
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 		{
@@ -643,6 +711,7 @@ static VIDEO_START( pgm2 )
 	pgm2_sprite_bitmap = auto_malloc(512 * 256 * sizeof(UINT16));
 	if (!pgm2_sprite_bitmap)
 		return 1;
+	memset(pgm2_sprite_line_used, 0xff, sizeof(pgm2_sprite_line_used));	/* the first frame clears it all */
 
 	pgm2_fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 96, 64);
 	pgm2_bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 32, 32, 64, 32);

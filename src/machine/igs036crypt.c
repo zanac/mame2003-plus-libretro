@@ -143,17 +143,111 @@ UINT16 igs036_decrypt(const UINT8 *key, UINT16 cipherword, int word_address)
 	return aux;
 }
 
+/* Tables for the decryption of a whole program: all the functions above
+   only depend on the lowest 8 bits of the word address, once the group bits
+   of the upper ones are known. */
+static UINT8 tab_ready;
+static UINT8 tab_enabling[16][256];		/* rotation enabled, by group bit and low address */
+static INT8 tab_direction[4][256];		/* -1 or +1 */
+static UINT8 tab_rot2[256];				/* block-independent rotation */
+static UINT16 tab_trigger_lo[256];		/* triggers matching in the low 8 address bits */
+
+static void igs036_build_tables(void)
+{
+	int a, g, i;
+
+	for (a = 0; a < 256; a++)
+	{
+		int aux = a ^ (0x1b * BIT(a, 2));
+		int rot2;
+
+		for (g = 0; g < 16; g++)
+			tab_enabling[g][a] = rot_enabling[g][aux & 3](aux);
+		for (g = 0; g < 4; g++)
+			tab_direction[g][a] = rot_direction[g][a & 7](a) * 2 - 1;
+
+		rot2  = 4 * BIT(a,0);
+		rot2 += 1 * BIT(a,4) * (BIT(a,0) * 2 - 1);
+		rot2 += 4 * BIT(a,3) * (BIT(a,0) * 2 - 1);
+		rot2 *= (BIT(a,7) | (BIT(a,0) ^ BIT(a,1) ^ 1)) * 2 - 1;
+		rot2 += 2 * ((BIT(a,0) ^ BIT(a,1)) & (BIT(a,7) ^ 1));
+		tab_rot2[a] = rot2 & 0xf;
+
+		tab_trigger_lo[a] = 0;
+		for (i = 0; i < 16; i++)
+			if ((a & triggers[i][0] & 0xff) == (triggers[i][1] & 0xff))
+				tab_trigger_lo[a] |= 1 << i;
+	}
+	tab_ready = 1;
+}
+
+/* the first group bit set in the upper address bits, or -1 */
+static int igs036_group(int address, const int *group)
+{
+	int j;
+
+	for (j = 0; j < 4; j++)
+		if (BIT(address, 8 + group[j]))
+			return group[j];
+	return -1;
+}
+
 /* decrypts a program held as 32-bit little endian words in host order:
    16-bit word n is half n & 1 of dword n >> 1; word_offset is the address
-   of the first 16-bit word */
+   of the first 16-bit word. Same result as igs036_decrypt() on every word. */
 void igs036_decrypt_rom32(const UINT8 *key, data32_t *rom, int bytes, int word_offset)
 {
-	int i;
+	static const int group15[] = {15,11, 7, 5};
+	static const int group14[] = {14, 9, 3, 2};
+	static const int group13[] = {13,10, 6, 1};
+	static const int group12[] = {12, 8, 4, 0};
+	int words = bytes / 2;
+	int n = 0;
 
-	for (i = 0; i < bytes / 4; i++)
+	if (!tab_ready)
+		igs036_build_tables();
+
+	while (n < words)
 	{
-		UINT16 lo = igs036_decrypt(key, rom[i] & 0xffff, word_offset + i * 2);
-		UINT16 hi = igs036_decrypt(key, rom[i] >> 16, word_offset + i * 2 + 1);
-		rom[i] = lo | ((data32_t)hi << 16);
+		/* the part that depends on the upper address bits: once every 256 words */
+		int address = word_offset + n;
+		int g0 = igs036_group(address, group15);
+		int g1 = igs036_group(address, group14);
+		int g2 = igs036_group(address, group13);
+		int g3 = igs036_group(address, group12);
+		UINT16 trigger_hi = 0;
+		int i;
+
+		for (i = 0; i < 16; i++)
+			if ((address & triggers[i][0] & ~0xff) == (int)(triggers[i][1] & ~0xff))
+				trigger_hi |= 1 << i;
+
+		do
+		{
+			int lo = address & 0xff;
+			int e0 = (g0 >= 0) ? tab_enabling[g0][lo] : 0;
+			int e1 = e0 ^ ((g1 >= 0) ? tab_enabling[g1][lo] : 0);
+			int e2 = e0 ^ ((g2 >= 0) ? tab_enabling[g2][lo] : 0);
+			int e3 = e0 ^ ((g3 >= 0) ? tab_enabling[g3][lo] : 0);
+			int shift = (e0 * tab_direction[group15[0] & 3][lo] * 9
+					+ e1 * tab_direction[group14[0] & 3][lo] * 1
+					+ e2 * tab_direction[group13[0] & 3][lo] * 2
+					+ e3 * tab_direction[group12[0] & 3][lo] * 4
+					+ tab_rot2[lo]) & 0xf;
+			UINT16 active = trigger_hi & tab_trigger_lo[lo];
+			UINT16 cipher = rom[n >> 1] >> ((n & 1) * 16);
+			int aux = ((cipher << shift) | (cipher >> (16 - shift))) & 0xffff;
+
+			aux = BITSWAP16(aux, 10,9,8,7,0,15,6,5, 14,13,4,3,12,11,2,1);
+			aux ^= ((key[lo] * 0x0101) & active) | (0x1a3a & ~active);
+
+			if (n & 1)
+				rom[n >> 1] = (rom[n >> 1] & 0x0000ffff) | ((data32_t)(aux & 0xffff) << 16);
+			else
+				rom[n >> 1] = (rom[n >> 1] & 0xffff0000) | (aux & 0xffff);
+
+			n++;
+			address++;
+		} while (n < words && (address & 0xff));
 	}
 }
