@@ -6336,6 +6336,7 @@ Other Sun games
 	DRIVER( kov3_102 )     /* (c) 2011 IGS */
 	DRIVER( kov3_101 )     /* (c) 2011 IGS */
 	DRIVER( kov3_100 )     /* (c) 2011 IGS */
+	DRIVER( kof98umh )     /* (c) 2009 IGS / SNK Playmore */
 
 
   DRIVER( ddp2 )      /* (c) 2001 IGS */

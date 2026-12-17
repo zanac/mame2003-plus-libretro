@@ -309,6 +309,7 @@ static UINT8 *pgm2_sprites_mask;
 static UINT8 *pgm2_sprites_colour;
 static UINT32 pgm2_sprites_mask_mask;
 static UINT32 pgm2_sprites_colour_mask;
+static int pgm2_colour_banks;			/* kof98umh: only two of the four 128MB banks of colour data are populated */
 static struct rectangle pgm2_spr_clip;
 
 #define PGM2_SPRITE_PIXEL(palette_offset, rx, ry, pal) \
@@ -502,6 +503,10 @@ static void pgm2_draw_sprites(void)
 
 		if (reverse)
 			mask_offset -= 2;
+
+		/* kof98umh: banks 0 and 2 are kept one after the other */
+		if (pgm2_colour_banks)
+			palette_offset = ((palette_offset >> 1) & 0x08000000) | (palette_offset & 0x07ffffff);
 
 		mask_offset &= pgm2_sprites_mask_mask;
 		palette_offset &= pgm2_sprites_colour_mask;
@@ -1634,6 +1639,12 @@ static MACHINE_DRIVER_START( pgm2_hires )
 	MDRV_VISIBLE_AREA(0, 512-1, 0, 240-1)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START( pgm2_lores )
+	MDRV_IMPORT_FROM(pgm2)
+	MDRV_FRAMES_PER_SECOND(15625.0/264.0)	/* not verified */
+	MDRV_VISIBLE_AREA(0, 320-1, 0, 240-1)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START( pgm2_ramrom )
 	MDRV_IMPORT_FROM(pgm2)
 	MDRV_CPU_MODIFY("main")
@@ -1952,6 +1963,47 @@ ROM_START( kov3_100 )
 	KOV3_VIDEO_SOUND_ROMS
 ROM_END
 
+/* The King of Fighters '98: Ultimate Match HERO
+
+   No background tiles on the board (BGL/BGH unpopulated): the region is one
+   blank tile. Of the four 128MB banks of sprite colour data only the first
+   and the third are populated (SPA0/SPB0, SPA2/SPB2): to save 256MB of
+   memory they are loaded one after the other, the sprite drawing maps the
+   addresses. */
+
+ROM_START( kof98umh )
+	ROM_REGION( 0x04000, REGION_CPU1, 0 )
+	ROM_LOAD( "kof98umh_internal_rom.bin", 0x00000000, 0x0004000, CRC(3ed2e50f) SHA1(35310045d375d9dda36c325e35257123a7b5b8c7) )	/* Core V100 China */
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
+	ROM_LOAD( "kof98umh_v100cn.u4",      0x00000000, 0x1000000, CRC(2ea91e3b) SHA1(5a586bb99cc4f1b02e0db462d5aff721512e0640) )	/* V100 09-08-23 17:52:03 */
+
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 )
+	ROM_LOAD( "ig-d3_text.u1",           0x00000000, 0x0200000, CRC(9a0ea82e) SHA1(7844fd7e46c3fbb2164060f160da528254fd177e) )
+
+	ROM_REGION( 0x400, REGION_GFX2, ROMREGION_ERASE00 )
+	/* bgl/bgh unpopulated (no background tilemap) */
+
+	ROM_REGION( 0x08000000, REGION_GFX3, 0 )
+	ROM_LOAD32_WORD( "ig-d3_mapl0.u13",  0x00000000, 0x4000000, CRC(5571d63e) SHA1(dad73797a35738013d82e3b8ca96fa001ec56f69) )
+	ROM_LOAD32_WORD( "ig-d3_maph0.u15",  0x00000002, 0x4000000, CRC(0da7b1b8) SHA1(87741242bd827eca3788b490df6dcb65f7a89733) )
+
+	ROM_REGION( 0x10000000, REGION_GFX4, 0 )	/* some byte are 0x40 or even 0xff, but verified on 2 boards */
+	ROM_LOAD32_WORD( "ig-d3_spa0.u9",    0x00000000, 0x4000000, CRC(cfef8f7d) SHA1(54f58d1b9eb7d2e4bbe13fbdfd98f5b14ce2086b) )
+	ROM_LOAD32_WORD( "ig-d3_spb0.u18",   0x00000002, 0x4000000, CRC(f199d5c8) SHA1(91f5e8efd1f6a9e5aada51afdf5a8f52bac24185) )
+	/* spa1/spb1 unpopulated */
+	ROM_LOAD32_WORD( "ig-d3_spa2.u10",   0x08000000, 0x4000000, CRC(03bfd35c) SHA1(814998cd5ee01c9da775b73f7a0ba4216fe4970e) )
+	ROM_LOAD32_WORD( "ig-d3_spb2.u20",   0x08000002, 0x4000000, CRC(9aaa840b) SHA1(3c6078d53bb5eca5c501540214287dd102102ea1) )
+	/* spa3/spb3 unpopulated */
+
+	ROM_REGION( 0x08000000, REGION_SOUND1, ROMREGION_ERASEFF )
+	ROM_LOAD16_WORD_SWAP( "ig-d3_wave0.u12", 0x00000000, 0x4000000, CRC(edf2332d) SHA1(7e01c7e03e515814d7de117c265c3668d32842fa) )
+	ROM_LOAD16_WORD_SWAP( "ig-d3_wave1.u11", 0x04000000, 0x4000000, CRC(62321b20) SHA1(a388c8a2489430fbe92fb26b3ef81c66ce97f318) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )
+	ROM_LOAD( "kof98umh_sram",           0x00000000, 0x10000, CRC(60460ed9) SHA1(55cd8de37cee04ff7ad940fb52f8fb8db042c26e) )
+ROM_END
+
 
 /***************************************************************************
 
@@ -2072,6 +2124,7 @@ static void pgm2_common_init(void)
 	pgm2_mainrom_size = memory_region_length(REGION_USER1);
 	pgm2_has_romboard_ram = 0;
 	pgm2_bank_offset = 0;
+	pgm2_colour_banks = 0;
 	pgm2_module_key = NULL;
 	pgm2_has_decrypted_kov3_module = 0;
 
@@ -2198,6 +2251,26 @@ static DRIVER_INIT( kov3_101 ) { kov3_init(&kov3_101_key); }
 static DRIVER_INIT( kov3_100 ) { kov3_init(&kov3_100_key); }
 
 
+static READ32_HANDLER( kof98umh_speedup_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x100028f6)
+	{
+		if (pgm2_mainram[0x00060 / 4] == 0x00 && pgm2_mainram[0x00064 / 4] == 0x00)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x00060 / 4];
+}
+
+static DRIVER_INIT( kof98umh )
+{
+	pgm2_common_init();
+	pgm2_colour_banks = 1;
+	install_mem_read32_handler(0, 0x20000060, 0x20000063, kof98umh_speedup_r);
+}
+
+
 /* Oriental Legend 2 - should be a V102 and V100 too */
 GAME( 2007, orleg2,       0,      pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V104, Oversea)" )
 GAME( 2007, orleg2_103,   orleg2, pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V103, Oversea)" )
@@ -2225,3 +2298,6 @@ GAME( 2011, kov3,         0,      pgm2_hires, pgm2, kov3_104, ROT0, "IGS (Huaton
 GAME( 2011, kov3_102,     kov3,   pgm2_hires, pgm2, kov3_102, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V102, China, Hong Kong, Taiwan)" )
 GAME( 2011, kov3_101,     kov3,   pgm2_hires, pgm2, kov3_101, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V101, China, Hong Kong, Taiwan)" )
 GAME( 2011, kov3_100,     kov3,   pgm2_hires, pgm2, kov3_100, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V100, China, Hong Kong, Taiwan)" )
+
+/* The King of Fighters '98: Ultimate Match HERO */
+GAME( 2009, kof98umh,     0,      pgm2_lores, pgm2, kof98umh, ROT0, "IGS / SNK Playmore / New Channel", "The King of Fighters '98: Ultimate Match HERO (China, V100, 09-08-23)" )
