@@ -1507,6 +1507,17 @@ static void HandleALU(arm_state *cpustate, UINT32 insn)
 #endif
         }
     }
+
+    /* v5 cores, cycle counts of current MAME: 1 cycle, one more with a
+       register as second operand, two more when the PC is written */
+    if (cpustate->archRev >= 5)
+    {
+        ARM7_ICOUNT += 2;
+        if (!(insn & INSN_I))
+            ARM7_ICOUNT -= 1;
+        if (rdn == eR15)
+            ARM7_ICOUNT -= 2;
+    }
 }
 
 static void HandleMul(arm_state *cpustate, UINT32 insn)
@@ -1803,5 +1814,8 @@ static void HandleMemBlock(arm_state *cpustate, UINT32 insn)
 
         /* STM takes (n+1)S+2N+1I cycles (n = # of register transfers) */
         ARM7_ICOUNT -= (result + 1) + 2 + 1;
+        /* v5 cores, as in current MAME: (n-1)S + 2N */
+        if (cpustate->archRev >= 5)
+            ARM7_ICOUNT += 3;
     }
 } /* HandleMemBlock */

@@ -19,7 +19,7 @@
   The games boot from the internal ROM, which uploads the decryption key
   of the external program and the key of the sprite mask data.
 
-  Not emulated: the IC cards (the games run without one), the sound.
+  Not emulated: the IC cards (the games run without one).
 
 ***************************************************************************/
 
@@ -28,6 +28,7 @@
 #include "vidhrdw/generic.h"
 #include "cpu/arm7/arm7.h"
 #include "machine/igs036crypt.h"
+#include "sound/ymz770.h"
 
 static data32_t *pgm2_sram;
 static data32_t *pgm2_mainram;
@@ -868,14 +869,22 @@ static READ32_HANDLER( pgm2_inputs1_r )
 	return readinputport(2) | (readinputport(3) << 16);
 }
 
-/* sound: not emulated yet */
+/* YMZ774: one register per byte */
 static READ32_HANDLER( pgm2_ymz774_r )
 {
-	return 0;
+	data32_t res = 0;
+
+	if (!(mem_mask & 0x0000ff00))	res |= ymz774_r(1) << 8;
+	if (ACCESSING_MSB32)			res |= (data32_t)ymz774_r(3) << 24;
+	return res;
 }
 
 static WRITE32_HANDLER( pgm2_ymz774_w )
 {
+	if (ACCESSING_LSB32)			ymz774_w(0, data & 0xff);
+	if (!(mem_mask & 0x0000ff00))	ymz774_w(1, (data >> 8) & 0xff);
+	if (!(mem_mask & 0x00ff0000))	ymz774_w(2, (data >> 16) & 0xff);
+	if (ACCESSING_MSB32)			ymz774_w(3, (data >> 24) & 0xff);
 }
 
 static MEMORY_READ32_START( pgm2_readmem )
@@ -1100,6 +1109,7 @@ static MACHINE_INIT( pgm2 )
 
 	cpu_setbank(1, pgm2_mainrom);
 	aic_reset();
+	ymz770_reset_chip();
 }
 
 /* the SRAM is kept as bytes in the file */
@@ -1182,6 +1192,10 @@ static MACHINE_DRIVER_START( pgm2 )
 
 	MDRV_VIDEO_START(pgm2)
 	MDRV_VIDEO_UPDATE(pgm2)
+
+	/* sound hardware */
+	MDRV_SOUND_ATTRIBUTES(SOUND_SUPPORTS_STEREO)
+	MDRV_SOUND_ADD(CUSTOM, ymz774_custom_interface)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( pgm2_ramrom )

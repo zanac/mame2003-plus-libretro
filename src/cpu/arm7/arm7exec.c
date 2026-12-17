@@ -63,7 +63,9 @@
 	    	raddr = arm7_tlb_translate(cpustate, raddr);
 	    }
             insn = cpu_readmem32ledw_word(raddr);
-            ARM7_ICOUNT -= (3 - thumbCycles[insn >> 8]);
+            /* ARM7TDMI only: on the v5 cores every instruction takes 3 cycles, as in current MAME */
+            if (cpustate->archRev < 5)
+                ARM7_ICOUNT -= (3 - thumbCycles[insn >> 8]);
             switch ((insn & THUMB_INSN_TYPE) >> THUMB_INSN_TYPE_SHIFT)
             {
                 case 0x0: /* Logical shifting */
