@@ -76,8 +76,6 @@ Same scripted run (3000 frames, coin, start, buttons) on this branch and on mast
 | `vamphalf` | Hyperstone | identical | identical |
 | `vf2` | i960 and the Model 2 DSPs | identical | identical |
 
-`gunbird2`, `vamphalf` and `vf2` were run before the speed work on the driver; the only change since then that is not specific to the new CPU type is the pending-exception check, which only concerns the ARM7 games above.
-
 One thing to know: save states of `ddp2` and `kov2` made with master crash when loaded by this build, while each build loads its own. This comes from the core, not from this change: the states hold the addresses of the timer callbacks, which move whenever code is added. The two state files differ only in those bytes and in the clock.
 
 ## Performance
