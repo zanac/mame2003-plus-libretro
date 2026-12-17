@@ -61,6 +61,27 @@ static UINT32 pgm2_mcu_result1;
 static UINT8 pgm2_mcu_last_cmd;
 static void *pgm2_mcu_timer;
 
+/* kov3: the program ROM is a module with a flash ROM and a FPGA */
+struct kov3_module_key
+{
+	UINT8 key[8];
+	UINT8 sum[8];
+	UINT32 addr_xor;	/* 22bit */
+	UINT16 data_xor;
+};
+
+static const struct kov3_module_key *pgm2_module_key;
+static UINT8 pgm2_has_decrypted_kov3_module;
+static UINT32 pgm2_pio_out_data;
+static UINT8 pgm2_module_sum_read;
+static UINT32 pgm2_module_in_latch;
+static UINT32 pgm2_module_out_latch;
+static INT32 pgm2_module_prev_state;
+static INT32 pgm2_module_clk_cnt;
+static UINT8 pgm2_module_rcv_buf[10];
+static UINT8 pgm2_module_send_buf[9];
+static int pgm2_bank_offset;			/* of the banked part of the program, in bytes */
+
 /* palette: sprites 0x0000-0x0fff, background 0x1000-0x17ff, text 0x1800-0x19ff */
 #define PGM2_SP_PALBASE		0x0000
 #define PGM2_BG_PALBASE		0x1000
@@ -811,6 +832,169 @@ static WRITE32_HANDLER( pgm2_mcu_w )
 	}
 }
 
+/***************************************************************************
+
+  KOV3 module
+
+  The KOV3 ROM board uses a module instead of the program ROM, a tiny PCB
+  with an IC stamped "HW1" (FPGA, CPLD or ASIC) and a BGA flash ROM. It uses
+  a few pins for serial comms (wired to the IGS036 GPIO) and it returns
+  scrambled data until it is unlocked:
+   1) send via serial 0x0d and a 64bit xor_value, result must be A3A3A3A36D6D6D6D
+   2) send via serial 0x25 and a 64bit xor_value, result is 64bit key^xor_value
+   3) read the first 0x10 bytes of the ROM area (scrambled at this point)
+   4) write the "key" to the ROM area, with two 16bit writes
+   5) write a static sequence of 4 words to the ROM area: the next 4 reads
+      return the checksum^key parts instead of the ROM data
+   6) read the checksum from the ROM area 10000002-10000009
+   7) read the first 0x10 bytes of the ROM area again, they must differ
+   8) sum the whole ROM, the result must match key^checksum
+
+  As in current MAME: the address and data xor values are not derived from
+  the keys, they are known for each program revision.
+
+***************************************************************************/
+
+static UINT16 pgm2_mainrom_word(UINT32 i)
+{
+	return pgm2_mainrom[i >> 1] >> ((i & 1) * 16);
+}
+
+static void pgm2_decrypt_kov3_module(UINT32 addrxor, UINT16 dataxor)
+{
+	UINT32 words = pgm2_mainrom_size / 2;
+	UINT16 *buffer = malloc(words * sizeof(UINT16));
+	UINT32 i;
+
+	if (!buffer)
+		return;
+
+	for (i = 0; i < words; i++)
+		buffer[i] = pgm2_mainrom_word(i ^ addrxor) ^ dataxor;
+	for (i = 0; i < words; i += 2)
+		pgm2_mainrom[i >> 1] = buffer[i] | ((data32_t)buffer[i + 1] << 16);
+
+	free(buffer);
+	pgm2_has_decrypted_kov3_module = 1;
+}
+
+static void pgm2_module_clk_w(int state)
+{
+	int i;
+
+	if (pgm2_module_prev_state != state && !state)
+	{
+		if (pgm2_module_clk_cnt < 80)
+		{
+			int offs = pgm2_module_clk_cnt / 8;
+			int bit = (pgm2_module_clk_cnt & 7) ^ 7;
+
+			pgm2_module_rcv_buf[offs] &= ~(1 << bit);
+			pgm2_module_rcv_buf[offs] |= pgm2_module_in_latch << bit;
+
+			++pgm2_module_clk_cnt;
+			if (pgm2_module_clk_cnt >= 80)
+			{
+				switch (pgm2_module_rcv_buf[0])
+				{
+					case 0x0d:	/* init or status check */
+						pgm2_module_send_buf[0] = pgm2_module_send_buf[1] = pgm2_module_send_buf[2] = pgm2_module_send_buf[3] = 0xa3;
+						pgm2_module_send_buf[4] = pgm2_module_send_buf[5] = pgm2_module_send_buf[6] = pgm2_module_send_buf[7] = 0x6d;
+						break;
+					case 0x25:	/* get key */
+						for (i = 0; i < 8; i++)
+							pgm2_module_send_buf[i] = pgm2_module_key->key[i ^ 3] ^ pgm2_module_rcv_buf[i + 1];
+						break;
+					default:
+						logerror("unknown FPGA command %02X!\n", pgm2_module_rcv_buf[0]);
+						break;
+				}
+
+				pgm2_module_send_buf[8] = 0;
+				for (i = 0; i < 8; i++)	/* sum reply bytes */
+					pgm2_module_send_buf[8] += pgm2_module_send_buf[i];
+			}
+		}
+		else
+		{
+			int offs = (pgm2_module_clk_cnt - 80) / 8;
+			int bit = (pgm2_module_clk_cnt & 7) ^ 7;
+
+			pgm2_module_out_latch = (pgm2_module_send_buf[offs] >> bit) & 1;
+			++pgm2_module_clk_cnt;
+			if (pgm2_module_clk_cnt >= 152)
+				pgm2_module_clk_cnt = 0;
+		}
+	}
+	pgm2_module_prev_state = state;
+}
+
+static UINT16 pgm2_module_rom_word_r(UINT32 offset)
+{
+	if (pgm2_module_sum_read && offset > 0 && offset < 5)	/* checksum read mode */
+	{
+		UINT32 offs = ((offset - 1) * 2) ^ 2;
+
+		if (offset == 4)
+			pgm2_module_sum_read = 0;
+		return (pgm2_module_key->sum[offs] ^ pgm2_module_key->key[offs]) | ((pgm2_module_key->sum[offs + 1] ^ pgm2_module_key->key[offs + 1]) << 8);
+	}
+	return pgm2_mainrom_word(offset);
+}
+
+static void pgm2_module_rom_word_w(UINT32 offset, UINT16 data)
+{
+	UINT32 dec_val = ((pgm2_module_key->key[0] | (pgm2_module_key->key[1] << 8) | (pgm2_module_key->key[2] << 16)) >> 6) & 0xffff;
+
+	if (data == dec_val)
+	{
+		/* might be wrong and normal data access enabled only after whole sequence complete */
+		pgm2_decrypt_kov3_module(pgm2_module_key->addr_xor, pgm2_module_key->data_xor);
+	}
+	else if (data == 0x00c2)	/* checksum read mode enable, step 1 and 4 */
+		pgm2_module_sum_read = 1;
+}
+
+/* 0x10000000-0x1000000f */
+static READ32_HANDLER( pgm2_module_rom_r )
+{
+	data32_t res = 0;
+
+	if (ACCESSING_LSW32)			res |= pgm2_module_rom_word_r(offset * 2);
+	if (!(mem_mask & 0xffff0000))	res |= (data32_t)pgm2_module_rom_word_r(offset * 2 + 1) << 16;
+	return res;
+}
+
+static WRITE32_HANDLER( pgm2_module_rom_w )
+{
+	if (ACCESSING_LSW32)			pgm2_module_rom_word_w(offset * 2, data & 0xffff);
+	if (!(mem_mask & 0xffff0000))	pgm2_module_rom_word_w(offset * 2 + 1, data >> 16);
+}
+
+/* very primitive Atmel ARM PIO simulation */
+static void pgm2_pio_update(void)
+{
+	pgm2_module_in_latch = (pgm2_pio_out_data & 0x100) ? 1 : 0;
+	pgm2_module_clk_w((pgm2_pio_out_data & 0x200) ? 1 : 0);
+}
+
+static WRITE32_HANDLER( pgm2_pio_sodr_w )
+{
+	pgm2_pio_out_data |= data & ~mem_mask;
+	pgm2_pio_update();
+}
+
+static WRITE32_HANDLER( pgm2_pio_codr_w )
+{
+	pgm2_pio_out_data &= ~(data & ~mem_mask);
+	pgm2_pio_update();
+}
+
+static READ32_HANDLER( pgm2_pio_pdsr_r )
+{
+	return pgm2_module_out_latch << 8;	/* fpga data read and status (bit 7, must be 0) */
+}
+
 /* 0x30120000: scroll registers, video mode, vblank ack, MCU RAM bank, sprite key */
 static READ32_HANDLER( pgm2_vidregs_r )
 {
@@ -932,6 +1116,60 @@ static MEMORY_WRITE32_START( pgm2_writemem )
 	{ 0x40000000, 0x40000003, pgm2_ymz774_w },
 	{ 0xfffff000, 0xfffff14b, aic_w },
 	{ 0xfffff430, 0xfffff437, MWA32_NOP },			/* PIO, often */
+	{ 0xfffffa08, 0xfffffa0b, pgm2_encryption_do_w },	/* after uploading the encryption table */
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_w },
+MEMORY_END
+
+/* kov3: the program module */
+static MEMORY_READ32_START( pgm2_module_readmem )
+	{ 0x00000000, 0x00003fff, MRA32_ROM },			/* internal ROM */
+	{ 0x02000000, 0x0200ffff, MRA32_RAM },			/* 'battery RAM' (in CPU?) */
+	{ 0x03600000, 0x036bffff, pgm2_mcu_r },
+	{ 0x03900000, 0x03900003, pgm2_inputs0_r },
+	{ 0x03a00000, 0x03a00003, pgm2_inputs1_r },
+	{ 0x10000000, 0x1000000f, pgm2_module_rom_r },
+	{ 0x10000010, 0x10ffffff, MRA32_BANK1 },		/* external ROM */
+	{ 0x20000000, 0x2007ffff, MRA32_RAM },
+	{ 0x30000000, 0x30001fff, MRA32_RAM },			/* spriteram ('move' RAM in test mode) */
+	{ 0x30020000, 0x30021fff, MRA32_RAM },
+	{ 0x30040000, 0x30045fff, MRA32_RAM },
+	{ 0x30060000, 0x30063fff, MRA32_RAM },
+	{ 0x30080000, 0x30081fff, MRA32_RAM },
+	{ 0x300a0000, 0x300a07ff, MRA32_RAM },
+	{ 0x300c0000, 0x300c01ff, MRA32_RAM },
+	{ 0x300e0000, 0x300effff, pgm2_lineram_r },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_r },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_r },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_r },
+	/* internal IGS036: standard ATMEL peripherals followed by custom bits */
+	{ 0xfffff000, 0xfffff14b, aic_r },
+	{ 0xfffff43c, 0xfffff43f, pgm2_pio_pdsr_r },
+	{ 0xfffffa0c, 0xfffffa0f, pgm2_unk_startup_r },	/* written 0, then 0x1c, then expected to return (result&0x180)==0x180, then written 0x7c */
+	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_r },
+	{ 0xfffffd28, 0xfffffd2b, pgm2_rtc_r },
+MEMORY_END
+
+static MEMORY_WRITE32_START( pgm2_module_writemem )
+	{ 0x00000000, 0x00003fff, MWA32_ROM },
+	{ 0x02000000, 0x0200ffff, MWA32_RAM, &pgm2_sram },
+	{ 0x03600000, 0x036bffff, pgm2_mcu_w },
+	{ 0x10000000, 0x107fffff, pgm2_module_rom_w },
+	{ 0x10800000, 0x10ffffff, MWA32_ROM },
+	{ 0x20000000, 0x2007ffff, MWA32_RAM, &pgm2_mainram },
+	{ 0x30000000, 0x30001fff, MWA32_RAM, &pgm2_sp_videoram },
+	{ 0x30020000, 0x30021fff, pgm2_bg_videoram_w, &pgm2_bg_videoram },
+	{ 0x30040000, 0x30045fff, pgm2_fg_videoram_w, &pgm2_fg_videoram },
+	{ 0x30060000, 0x30063fff, pgm2_sp_palette_w, &pgm2_sp_paletteram },
+	{ 0x30080000, 0x30081fff, pgm2_bg_palette_w, &pgm2_bg_paletteram },
+	{ 0x300a0000, 0x300a07ff, pgm2_tx_palette_w, &pgm2_tx_paletteram },
+	{ 0x300c0000, 0x300c01ff, MWA32_RAM, &pgm2_sp_zoom },	/* sprite zoom table - it uploads the same data 4x */
+	{ 0x300e0000, 0x300effff, pgm2_lineram_w },
+	{ 0x30100000, 0x301000ff, pgm2_shareram_w },
+	{ 0x30120000, 0x3012003f, pgm2_vidregs_w },
+	{ 0x40000000, 0x40000003, pgm2_ymz774_w },
+	{ 0xfffff000, 0xfffff14b, aic_w },
+	{ 0xfffff430, 0xfffff433, pgm2_pio_sodr_w },
+	{ 0xfffff434, 0xfffff437, pgm2_pio_codr_w },
 	{ 0xfffffa08, 0xfffffa0b, pgm2_encryption_do_w },	/* after uploading the encryption table */
 	{ 0xfffffc00, 0xfffffcff, pgm2_encryption_w },
 MEMORY_END
@@ -1085,11 +1323,32 @@ static INTERRUPT_GEN( pgm2_vblank )
 static void pgm2_postload(void)
 {
 	memcpy(pgm2_mainrom, pgm2_encrypted_copy, pgm2_mainrom_size);
+	if (pgm2_has_decrypted_kov3_module)
+		pgm2_decrypt_kov3_module(pgm2_module_key->addr_xor, pgm2_module_key->data_xor);
 	if (pgm2_has_decrypted)
 		pgm2_decrypt_program();
 
 	pgm2_realspritekey = BITSWAP32(pgm2_spritekey ^ 0x90055555, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31);
 	pgm2_share_bank = pgm2_vidregs[0x30 / 4] >> 16;
+
+	{
+		int i;
+
+		for (i = 0; i < 0x4000 / 4; i++)
+			pgm2_set_colour(PGM2_SP_PALBASE + i, pgm2_sp_paletteram[i]);
+		for (i = 0; i < 0x2000 / 4; i++)
+			pgm2_set_colour(PGM2_BG_PALBASE + i, pgm2_bg_paletteram[i]);
+		for (i = 0; i < 0x800 / 4; i++)
+			pgm2_set_colour(PGM2_TX_PALBASE + i, pgm2_tx_paletteram[i]);
+	}
+	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
+
+	switch ((pgm2_vidregs[0x0c / 4] >> 16) & 3)
+	{
+		case 0x00:	set_visible_area(0, 320 - 1, 0, 240 - 1); break;
+		case 0x01:	set_visible_area(0, 448 - 1, 0, 224 - 1); break;
+		case 0x02:	set_visible_area(0, 512 - 1, 0, 240 - 1); break;
+	}
 }
 
 static MACHINE_INIT( pgm2 )
@@ -1103,11 +1362,17 @@ static MACHINE_INIT( pgm2 )
 	/* as the decryption is dynamic controlled by the program, restore the encrypted copy */
 	memcpy(pgm2_mainrom, pgm2_encrypted_copy, pgm2_mainrom_size);
 	pgm2_has_decrypted = 0;
+	pgm2_has_decrypted_kov3_module = 0;
+
+	pgm2_pio_out_data = 0;
+	pgm2_module_prev_state = 0;
+	pgm2_module_sum_read = 0;
+	pgm2_module_clk_cnt = 151;	/* needed because of the "false" clock pulse during the gpio init */
 
 	if (!pgm2_mcu_timer)
 		pgm2_mcu_timer = timer_alloc(pgm2_mcu_interrupt);
 
-	cpu_setbank(1, pgm2_mainrom);
+	cpu_setbank(1, (UINT8 *)pgm2_mainrom + pgm2_bank_offset);
 	aic_reset();
 	ymz770_reset_chip();
 }
@@ -1196,6 +1461,13 @@ static MACHINE_DRIVER_START( pgm2 )
 	/* sound hardware */
 	MDRV_SOUND_ATTRIBUTES(SOUND_SUPPORTS_STEREO)
 	MDRV_SOUND_ADD(CUSTOM, ymz774_custom_interface)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( pgm2_hires )
+	MDRV_IMPORT_FROM(pgm2)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_MEMORY(pgm2_module_readmem, pgm2_module_writemem)
+	MDRV_VISIBLE_AREA(0, 512-1, 0, 240-1)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( pgm2_ramrom )
@@ -1448,6 +1720,74 @@ ROM_START( ddpdojt )
 	ROM_LOAD( "ddpdojt_sram",            0x00000000, 0x10000, CRC(af99e304) SHA1(e44fed22b902431298748eca84533f8685926afd) )
 ROM_END
 
+/* Knights of Valour 3: the program is a module with a NOR flash and a FPGA,
+   which adds a layer of encryption that is only unlocked by the right
+   sequence from the IGS036 */
+
+#define KOV3_VIDEO_SOUND_ROMS \
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 ) \
+	ROM_LOAD( "kov3_text.u1",            0x00000000, 0x0200000, CRC(198b52d6) SHA1(e4502abe7ba01053d16c02114f0c88a3f52f6f40) ) \
+	\
+	ROM_REGION( 0x2000000, REGION_GFX2, 0 ) \
+	ROM_LOAD32_WORD( "kov3_bgl.u6",      0x00000000, 0x1000000, CRC(49a4c5bc) SHA1(26b7da91067bda196252520e9b4893361c2fc675) ) \
+	ROM_LOAD32_WORD( "kov3_bgh.u7",      0x00000002, 0x1000000, CRC(adc1aff1) SHA1(b10490f0dbef9905cdb064168c529f0b5a2b28b8) ) \
+	\
+	ROM_REGION( 0x4000000, REGION_GFX3, 0 ) \
+	ROM_LOAD32_WORD( "kov3_mapl0.u15",   0x00000000, 0x2000000, CRC(9e569bf7) SHA1(03d26e000e9d8e744546be9649628d2130f2ec4c) ) \
+	ROM_LOAD32_WORD( "kov3_maph0.u16",   0x00000002, 0x2000000, CRC(6f200ad8) SHA1(cd12c136d4f5d424bd7daeeacd5c4127beb3d565) ) \
+	\
+	ROM_REGION( 0x8000000, REGION_GFX4, 0 ) \
+	ROM_LOAD32_WORD( "kov3_spa0.u17",    0x00000000, 0x4000000, CRC(3a1e58a9) SHA1(6ba251407c69ee62f7ea0baae91bc133acc70c6f) ) \
+	ROM_LOAD32_WORD( "kov3_spb0.u10",    0x00000002, 0x4000000, CRC(90396065) SHA1(01bf9f69d77a792d5b39afbba70fbfa098e194f1) ) \
+	\
+	ROM_REGION( 0x4000000, REGION_SOUND1, ROMREGION_ERASEFF ) \
+	ROM_LOAD16_WORD_SWAP( "kov3_wave0.u13", 0x00000000, 0x4000000, CRC(aa639152) SHA1(2314c6bd05524525a31a2a4668a36a938b924ba4) ) \
+	\
+	ROM_REGION( 0x10000, REGION_USER2, 0 ) \
+	ROM_LOAD( "kov3_sram",               0x00000000, 0x10000, CRC(d9608102) SHA1(dec5631642393f4ec76912c81fd60249bb45aa13) )
+
+#define KOV3_INTERNAL_CHINA \
+	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
+	ROM_LOAD( "kov3_igs036_china.rom", 0x00000000, 0x0004000, CRC(c7d33764) SHA1(5cd48f876e637d60391d39ac6e40bf243300cc75) )	/* Core V100 China */ \
+	ROM_REGION( 0x108, REGION_USER3, 0 ) \
+	ROM_LOAD( "blank_kov3_china_card.pg2", 0x000, 0x108, CRC(bd5a968f) SHA1(b9045eb70e02afda7810431c592208053d863980) )
+
+ROM_START( kov3 )
+	KOV3_INTERNAL_CHINA
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
+	ROM_LOAD( "kov3_v104cn_raw.bin",     0x00000000, 0x0800000, CRC(1b5cbd24) SHA1(6471d4842a08f404420dea2bd1c8b88798c80fd5) )	/* V104 11-12-09 14:29:14 */
+
+	KOV3_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov3_102 )
+	KOV3_INTERNAL_CHINA
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
+	ROM_LOAD( "kov3_v102cn_raw.bin",     0x00000000, 0x0800000, CRC(61d0dabd) SHA1(959b22ef4e342ca39c2386549ac7274f9d580ab8) )	/* V102 11-11-01 18:56:07 */
+
+	KOV3_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov3_101 )
+	KOV3_INTERNAL_CHINA
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
+	ROM_LOAD( "kov3_v101.bin",           0x00000000, 0x0800000, BAD_DUMP CRC(d6664449) SHA1(64d912425f018c3531951019b33e909657724547) )	/* V101 11-10-03 14:37:29; dump was not raw, manually xored with fake value */
+
+	KOV3_VIDEO_SOUND_ROMS
+ROM_END
+
+ROM_START( kov3_100 )
+	KOV3_INTERNAL_CHINA
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
+	ROM_LOAD( "kov3_v100cn_raw.bin",     0x00000000, 0x0800000, CRC(93bca924) SHA1(ecaf2c4676eb3d9f5e4fdbd9388be41e51afa0e4) )	/* V100 11-09-14 15:13:14 */
+
+	KOV3_VIDEO_SOUND_ROMS
+ROM_END
+
 
 /***************************************************************************
 
@@ -1541,6 +1881,15 @@ static void pgm2_register_state(void)
 	state_save_register_UINT8("pgm2", 0, "shareram", pgm2_shareram, 0x100);
 	state_save_register_UINT32("pgm2", 0, "vidregs", pgm2_vidregs, 0x40 / 4);
 	state_save_register_UINT32("pgm2", 0, "lineram", pgm2_lineram, 0x400 / 4);
+	state_save_register_UINT8("pgm2", 0, "has_decrypted_kov3_module", &pgm2_has_decrypted_kov3_module, 1);
+	state_save_register_UINT32("pgm2", 0, "pio_out_data", &pgm2_pio_out_data, 1);
+	state_save_register_UINT8("pgm2", 0, "module_sum_read", &pgm2_module_sum_read, 1);
+	state_save_register_UINT32("pgm2", 0, "module_in_latch", &pgm2_module_in_latch, 1);
+	state_save_register_UINT32("pgm2", 0, "module_out_latch", &pgm2_module_out_latch, 1);
+	state_save_register_INT32("pgm2", 0, "module_prev_state", &pgm2_module_prev_state, 1);
+	state_save_register_INT32("pgm2", 0, "module_clk_cnt", &pgm2_module_clk_cnt, 1);
+	state_save_register_UINT8("pgm2", 0, "module_rcv_buf", pgm2_module_rcv_buf, 10);
+	state_save_register_UINT8("pgm2", 0, "module_send_buf", pgm2_module_send_buf, 9);
 	state_save_register_func_postload(pgm2_postload);
 	aic_register_state();
 }
@@ -1556,6 +1905,9 @@ static void pgm2_common_init(void)
 	pgm2_mainrom = (data32_t *)memory_region(REGION_USER1);
 	pgm2_mainrom_size = memory_region_length(REGION_USER1);
 	pgm2_has_romboard_ram = 0;
+	pgm2_bank_offset = 0;
+	pgm2_module_key = NULL;
+	pgm2_has_decrypted_kov3_module = 0;
 
 	/* store off a copy of the encrypted rom so we can restore it later when needed */
 	pgm2_encrypted_copy = auto_malloc(pgm2_mainrom_size);
@@ -1648,6 +2000,38 @@ static DRIVER_INIT( ddpdojt )
 }
 
 
+static READ32_HANDLER( kov3_speedup_r )
+{
+	UINT32 pc = activecpu_get_pc();
+
+	if (pc == 0x1000729a || pc == 0x1000729e)
+	{
+		if (pgm2_mainram[0x000b4 / 4] == 0x00 && pgm2_mainram[0x000b8 / 4] == 0x00)
+			cpu_spinuntil_int();
+	}
+	return pgm2_mainram[0x000b4 / 4];
+}
+
+/* the address and data xor values can not be derived from the real keys yet, so both are needed */
+static const struct kov3_module_key kov3_104_key = { { 0x40,0xac,0x30,0x00,0x47,0x49,0x00,0x00 }, { 0xeb,0x7d,0x8d,0x90,0x2c,0xf4,0x09,0x82 }, 0x18ec71, 0xb89d };	/* fake zero-key */
+static const struct kov3_module_key kov3_102_key = { { 0x49,0xac,0xb0,0xec,0x47,0x49,0x95,0x38 }, { 0x09,0xbd,0xf1,0x31,0xe6,0xf0,0x65,0x2b }, 0x021d37, 0x81d0 };
+static const struct kov3_module_key kov3_101_key = { { 0xc1,0x2c,0xc1,0xe5,0x3c,0xc1,0x59,0x9e }, { 0xf2,0xb2,0xf0,0x89,0x37,0xf2,0xc7,0x0b }, 0, 0xffff };	/* real xor values is unknown */
+static const struct kov3_module_key kov3_100_key = { { 0x40,0xac,0x30,0x00,0x47,0x49,0x00,0x00 }, { 0x96,0xf0,0x91,0xe1,0xb3,0xf1,0xef,0x90 }, 0x3e8aa8, 0xc530 };	/* fake zero-key */
+
+static void kov3_init(const struct kov3_module_key *key)
+{
+	pgm2_common_init();
+	pgm2_module_key = key;
+	pgm2_bank_offset = 0x10;	/* the first 16 bytes are read from the module */
+	install_mem_read32_handler(0, 0x200000b4, 0x200000b7, kov3_speedup_r);
+}
+
+static DRIVER_INIT( kov3_104 ) { kov3_init(&kov3_104_key); }
+static DRIVER_INIT( kov3_102 ) { kov3_init(&kov3_102_key); }
+static DRIVER_INIT( kov3_101 ) { kov3_init(&kov3_101_key); }
+static DRIVER_INIT( kov3_100 ) { kov3_init(&kov3_100_key); }
+
+
 /* Oriental Legend 2 - should be a V102 and V100 too */
 GAME( 2007, orleg2,       0,      pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V104, Oversea)" )
 GAME( 2007, orleg2_103,   orleg2, pgm2, pgm2, orleg2, ROT0, "IGS", "Oriental Legend 2 (V103, Oversea)" )
@@ -1669,3 +2053,9 @@ GAME( 2008, kov2nl_300cn, kov2nl, pgm2, pgm2, kov2nl, ROT0, "IGS (Huatong licens
 
 /* DoDonPachi Dai-Ou-Jou Tamashii: the first 2MB of the program space is RAM */
 GAME( 2010, ddpdojt,      0,      pgm2_ramrom, pgm2, ddpdojt, ROT270, "IGS / Cave (Tong Li Animation license)", "DoDonPachi Dai-Ou-Jou Tamashii (V201, China)" )
+
+/* Knights of Valour 3 */
+GAME( 2011, kov3,         0,      pgm2_hires, pgm2, kov3_104, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V104, China, Hong Kong, Taiwan)" )
+GAME( 2011, kov3_102,     kov3,   pgm2_hires, pgm2, kov3_102, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V102, China, Hong Kong, Taiwan)" )
+GAME( 2011, kov3_101,     kov3,   pgm2_hires, pgm2, kov3_101, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V101, China, Hong Kong, Taiwan)" )
+GAME( 2011, kov3_100,     kov3,   pgm2_hires, pgm2, kov3_100, ROT0, "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V100, China, Hong Kong, Taiwan)" )
