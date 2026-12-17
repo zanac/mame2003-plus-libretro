@@ -665,7 +665,7 @@ static void get_fg_tile_info(int tile_index)
 	int colour = (pgm2_fg_videoram[tile_index] & 0x007c0000) >> 18;	/* 5 bits */
 	int flipxy = (pgm2_fg_videoram[tile_index] & 0x01800000) >> 23;
 
-	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flipxy))
+	SET_TILE_INFO(0, tileno, colour, TILE_FLIPXY(flipxy))
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -674,7 +674,7 @@ static void get_bg_tile_info(int tile_index)
 	int colour = (pgm2_bg_videoram[tile_index] & 0x003c0000) >> 18;	/* 4 bits */
 	int flipxy = (pgm2_bg_videoram[tile_index] & 0x01800000) >> 23;
 
-	SET_TILE_INFO(1, tileno, colour, TILE_FLIPYX(flipxy))
+	SET_TILE_INFO(1, tileno, colour, TILE_FLIPXY(flipxy))
 }
 
 /* xRGB 888 */
