@@ -6,6 +6,8 @@ IGS PGM2: Oriental Legend 2, Knights of Valour 2 New Legend, DoDonPachi Dai-Ou-J
 
 Adds the IGS PGM2 driver from current MAME (`pgm2.cpp`), as proposed in #2246. All five games boot from their internal ROM, run with sound and match MAME 0.264 in attract mode and in play.
 
+Rebased on the MAME 0.95 memory system and CPU interface (#2247): the driver uses address maps, `memory_set_bankptr` and `memory_install_read32_handler`, and the new CPU type has its own `get_info`.
+
 AI-assisted contribution (Claude), following the project rules: C89, no new warnings, one commit.
 
 ## New sets (21)
@@ -22,7 +24,7 @@ Set names and ROMs are those of MAME 0.264 (`-verifyroms` reports all five paren
 
 ## What changes
 
-- **`cpu/arm7`**: new CPU type `ARM946ES` (ARMv5TE) for the IGS036, in the existing core as agreed in #2246.
+- **`cpu/arm7`**: new CPU type `ARM946ES` (ARMv5TE) for the IGS036, in the existing core as agreed in #2246. `arm946es_get_info` is the ARM7 one with its own init, reset and name.
   - Added: `BLX` (ARM and Thumb), loads of the PC that switch between ARM and Thumb, CP15, the two tightly coupled memories.
   - Fixed: the v5 DSP multiplies that were already in the core (sign extension, PC not advanced, a variable name that only compiled because of a macro). These encodings are undefined on the ARM7TDMI, so no existing game uses them.
   - Cycle counts of current MAME for the new CPU type only. The ARM7TDMI of the PGM games keeps its timing.
@@ -30,7 +32,7 @@ Set names and ROMs are those of MAME 0.264 (`-verifyroms` reports all five paren
   - For both CPU types: the exception check after each instruction is skipped when no exception is pending (same behaviour, less work).
 - **`sound/ymz770.c`**: YMZ774 (16 channels, sequencers, stereo, 44100 Hz) next to the YMZ770 of the CV1000. The YMZ770 path is not changed.
 - **`machine/igs036crypt.c`** (new): decryption of the external program, table driven.
-- **`drivers/pgm2.c`** (new): driver and video, Atmel AIC, MCU simulation with the IC cards, the KOV3 program module.
+- **`drivers/pgm2.c`** (new): driver and video, Atmel AIC, MCU simulation with the IC cards, the KOV3 program module. Address maps in the MAME 0.95 format.
 - `CHANGELOG.md`, `metadata/mame2003-plus.xml`, `Makefile.common`, `driver.c`, `cpuintrf`.
 
 Not in this PR: `Makefile.split` / `driver_split.c` are not updated.
@@ -60,10 +62,11 @@ Also checked:
 - With the IC cards inserted, play matches MAME run with four card images: `kov3` 6 of 6 frames, `kov2nl` 4 of 6, audio 1.000 and 0.999.
 - All the clones of `orleg2` and `kov3` and one China set of `kov2nl` boot.
 - Save states during play, loaded in the same session and from a new process: pass on all five games.
+- After the rebase, all five games give the same output as before it: 221 frames and the audio of a 3900-frame play run, byte for byte.
 
 ## Non-regression tests
 
-Same scripted run (3000 frames, coin, start, buttons) on this branch and on master `a2552c12`; frames and audio compared byte by byte.
+Same scripted run (3000 frames, coin, start, buttons) on this branch and on master `d2231edb`; frames and audio compared byte by byte.
 
 | Game | What it covers | Frames | Audio |
 |---|---|---|---|
@@ -80,24 +83,27 @@ One thing to know: save states of `ddp2` and `kov2` made with master crash when 
 
 ## Performance
 
-x86-64, 2 cores, unthrottled, frames 1500-4500 of attract mode (loading time excluded), CPU time, best of 3 alternated runs. MAME 0.264 with `-video none -sound none`.
+x86-64, 2 cores, unthrottled, frames 1500-4500 of attract mode (loading time excluded), CPU time, best of 2 alternated runs. MAME 0.264 with `-video none -sound none`.
 
 | Game | This PR (% of real time) | MAME 0.264 | Ratio |
 |---|---|---|---|
-| `orleg2` | 1972% | 1128% | 1.75x |
-| `kov2nl` | 3657% | 2402% | 1.52x |
-| `ddpdojt` | 1676% | 1014% | 1.65x |
-| `kov3` | 2962% | 1529% | 1.94x |
-| `kof98umh` | 2461% | 1812% | 1.36x |
+| `orleg2` | 1815% | 1036% | 1.75x |
+| `kov2nl` | 3410% | 2061% | 1.65x |
+| `ddpdojt` | 1627% | 1017% | 1.60x |
+| `kov3` | 2363% | 1390% | 1.70x |
+| `kof98umh` | 2697% | 1431% | 1.88x |
+
+The same runs on the version of this PR before the rebase give the same speed within the noise of the machine (between 1% and 6%).
 
 Peak memory: `orleg2` 226 MB, `kov3` 422 MB, `kof98umh` 636 MB.
 
-The timings on this machine are noisy; the `kof98umh` figure is the least reliable, because its loading time is long compared with the measured part. No numbers on ARM devices yet.
+No numbers on ARM devices yet.
 
 ## Builds
 
 - gcc, full build: no new warnings.
 - `-std=c89 -pedantic` on the four main files: no warnings from them.
+- `-std=gnu89`: the touched files compile.
 - Cross-compiled (touched files only): aarch64 Linux, ARM hard-float Linux, x86-64 and arm64 macOS, PowerPC 64 big endian (`-DMSB_FIRST`): no errors.
 
 ## Not tested
