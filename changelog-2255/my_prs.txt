@@ -1,0 +1,126 @@
+70d288ef 2026-12-23 Merge pull request #2259 from zanac/m37710
+bb6b329a 2026-12-18 IGS PGM2: Oriental Legend 2, Knights of Valour 2 New Legend, DoDonPachi Dai-Ou-Jou Tamashii, Knights
+a5b964d7 2026-12-17 SemiCom / F2 System 68000 games: crospang.c from current MAME, SemiCom Tumble Pop hardware sets, Pan
+dd955a9c 2026-12-15 Merge pull request #2243 from zanac/hyperstone-speed
+fe7d0e98 2026-12-14 Merge pull request #2242 from zanac/hyperstone2
+5c844d2a 2026-12-13 Hyperstone games: vamphalf.c from current MAME, new eolith.c and dgpix.c, QS1000 and KS0164 (#2240)
+db0aa6f9 2026-12-11 README: add "Want to contribute using AI?" guidelines (#2241)
+b1ea28e0 2026-12-09 Merge pull request #2239 from zanac/cchip-pr
+07c5c449 2026-12-08 spf2ng: the ROM sizes of the current release (cartridge sizes) (#2237)
+bc286cbd 2026-12-07 Merge pull request #2235 from zanac/segaybd-pr
+86b12a84 2026-11-30 Merge pull request #2233 from zanac/psx-gpustat-bit31
+faecd958 2026-11-23 Sega C2: puyopuy2e, title logo without the white fringe (new ROM CRCs) (#2226)
+0a0377c7 2026-11-23 Sega C2: puyopuy2e, K.O. graphics, highlighted YES, title logo with 通, MEMORY TEST checksums (new RO
+67de25dd 2026-11-23 Fix the cheat database not loading (cheat.dat / cheat.rzip) (#2222) (#2225)
+1bfe3c27 2026-11-21 Sega C2: puyopuy2e, linked (3-4 player) screens translated, new ROM CRCs (#2221)
+2a60eda7 2026-11-19 CPS2: add Darkstalkers 3 (Vampire Savior 2 full roster English and Jap bootleg), vsav2e (#2219)
+fde3d46f 2026-11-14 Merge pull request #2217 from zanac/puyopuy2e
+b8f3861f 2026-11-13 cps2, neogeo: Fix-It Felix Jr. (fixfelc2, fixfelng) (#2216)
+13da075a 2026-11-09 Merge pull request #2214 from zanac/sega119
+4f6b3b46 2026-11-09 cps2, neogeo: Super Puzzle Fighter 2 Turbo X" (spf2enh, spf2ng) (#2213)
+88812287 2026-11-06 namcos22: Time Crisis light gun as MAME, with crosshair (#2207)
+34988bc1 2026-11-05 Namco System 22 / Super System 22 from current MAME (#2206)
+af0f783b 2026-11-05 Cyclone mode: DrZ80(snd) also takes the unflagged sound Z80; default list cleanup (#2157) (#2205)
+91f2f15e 2026-11-04 ST-V: Cotton Boomerang English translation (cottonbme) (#2204)
+b974d670 2026-11-04 Golden Axe: the FD1094 sets goldnaxb, goldnaxc and goldnaxj working (#2203)
+ab52620e 2026-11-03 ST-V and Model 2: save states, run-ahead and netplay; SCSP slot allocation (#2202)
+7ed1af53 2026-11-03 Model 2: faster 3D, 2D layers, SCSP DSP, i960 and SHARC (#2201)
+35fee378 2026-11-02 Merge pull request #2200 from zanac/stv-perf
+cc4bfcdf 2026-11-02 Merge pull request #2198 from zanac/stv-sound-2194
+6d162f31 2026-11-02 ST-V: critcrsh hammer on the right input ports, lightgun crosshair (#2197)
+9275a6a7 2026-11-01 ST-V: trackball for the medal games, max geometry from the screen size (#2193)
+4d5e7f3e 2026-11-01 Sega ST-V: faster video (VDP1 clear, VDP2 windows, tiles, sprites, rotation copy); no freeze on rese
+b168882c 2026-10-31 SH-2 recompiler: compare for CMP/EQ on AArch64 (ST-V black screens) (#2187)
+4125e634 2026-10-31 CV1000: faster SH-3 bus timing and screen copy, same results (#2186)
+90149e76 2026-10-31 Sega ST-V: cotton2e and puyosune, English translation bootlegs (#2185)
+273f904d 2026-10-31 Sega ST-V: driver, VDP1/VDP2 video and SCU from current MAME, optional SH-2 recompiler and threaded 
+b47967f1 2026-10-30 Sega System E MC-8123, Super Hang-On, Enduro Racer backports; Zero Team save states (#2183)
+a1fb5c79 2026-10-30 Sega System C/C2 as in current MAME: segac2.c only C/C2, the Mega Drive part in machine/megadriv.c, 
+d7117cdc 2026-10-30 Save states: exact load for Ms. Pac-Man, SNK, Bubble Bobble, OPL, SCSP and Sega Model 2 (#2182)
+0ad96d51 2026-10-29 Merge pull request #2180 from zanac/z80-busyloop
+c6a2aa47 2026-10-29 Genie / Y-BOX and Sun Mixing boards in their own drivers (megadriv_ybox.c, megadriv_sunmix.c), as in
+6266128c 2026-10-29 Save states: the missing YM2203/YM2610/YM2612, MultiPCM and 6809 state (RunAhead, netplay) (#2176)
+9649c818 2026-10-29 Sega Mega Drive bootlegs in their own driver (drivers/megadriv_acbl.c), as in current MAME (#2175)
+da7b5392 2026-10-28 Sega Mega-Tech in its own driver (drivers/megatech.c), as in current MAME (#2170)
+eb11c10f 2026-10-28 Sega Mega Play in its own driver (drivers/megaplay.c), as in current MAME (#2168)
+7ec7d077 2026-10-28 Merge pull request #2167 from zanac/sega-vdp
+34bf3c28 2026-10-27 Merge pull request #2165 from zanac/cotton
+64b3c38a 2026-10-26 Sound: 0-100 volume standard for the mixer and samples, fix filter.c float build (#2164)
+bbb49d84 2026-10-26 PSX GPU: 11-bit signed coordinates for rectangles, sprites, lines and dots (#2162)
+7a361d0d 2026-10-25 Merge pull request #2156 from zanac/mariner-sound
+07424978 2026-10-25 Merge pull request #2152 from zanac/tx1
+02cbb281 2026-10-25 Merge pull request #2151 from zanac/ymf278b-state
+daf2aceb 2026-10-25 Merge pull request #2143 from zanac/mwalk
+f8aebaeb 2026-10-25 Merge pull request #2153 from zanac/toaplan2-savestates
+9dcf3f94 2026-10-25 Merge pull request #2150 from zanac/toaplan2-v25
+eedb4b5c 2026-10-25 CV1000: about 40% faster (SH-3 cache model, recompiler, SSE2/NEON blitter), same results (#2149)
+65456ae7 2026-10-25 Random numbers: the emulation's generator in place of the C library's rand()): (#2144)
+ff31c508 2026-10-25 Astrocade: save states (sound chip, video, machine, speech) (#2145)
+650346ec 2026-10-25 Cave CV1000: SH-3 (SH7709S) with recompiler, driver, EPIC12 blitter, YMZ770 Closes #751 (#2146)
+cc7b0dd9 2026-10-25 Makefile: no fused multiply-add (-ffp-contract=off) (#2142)
+d57fdfe4 2026-10-25 hvyunit: boots and plays (#2140) (#2141)
+4c70822b 2026-10-25 CPS1/CPS2: complete the save states (#2136)
+4fd1c764 2026-10-24 Merge pull request #2135 from zanac/seibuspi-v2
+c262d4a4 2026-10-24 Random numbers: the generator of current MAME, in the save states (#434, #445, #212) (#2132)
+c47cda1f 2026-10-24 Save states: timer system and CPU scheduling (#434, #445, #212) (#2133)
+bc75df80 2026-10-24 Vector resolution: applied while the game runs (#435) (#2130)
+ea58c97b 2026-10-24 GAME_DOESNT_SERIALIZE: own flag bit, it was IMPERFECT_SOUND | WRONG_COLORS (#212) (#2131)
+ac620b36 2026-10-24 Merge pull request #2134 from zanac/ikarijpb-dualstick
+196f1d69 2026-10-24 libretro: ignore controller ports past the 8 players of the core (#445) (#2129)
+ab56912e 2026-10-23 Merge pull request #2127 from zanac/ymf271-stereo
+03fc843a 2026-10-23 Namco System 10: MEM(M), MEM(N) and EXIO(G) boards from current MAME (14 sets) (#2125)
+652fd97a 2026-10-23 n8080: Helifire uses 8 bits per gun output (#1150) (#2123)
+b79eb3e9 2026-10-23 Merge pull request #2118 from zanac/taito-gnet
+c0de8d54 2026-10-23 Merge pull request #2122 from zanac/asurabus-sets
+ffc68e38 2026-10-23 epos: Tristar 9000 board from current MAME - The Dealer, Revenger '84, Beastie Feastie (#2117)
+080e2f89 2026-10-23 pacman: Ali Baba mystery item clock from current MAME (#2116)
+65d2272c 2026-10-23 Namco System 12: the current MAME sets, light guns, Golgo 13, Kart Duel; PSX fixes they need (#2115)
+db6bffda 2026-10-22 ZN: Beastorizer bootleg as MAME beastrzrb, drop the taitofx1 placeholder, BIOS sets in the XML (#211
+17c28f93 2026-10-22 Merge pull request #2112 from zanac/nbajamex-zn
+da65b34f 2026-10-22 Merge pull request #2111 from zanac/kinst-fix
+483d8545 2026-10-22 Acclaim ZN-1 (COH-1000A): Judge Dredd, light guns (#2110)
+4e969624 2026-10-22 Atari ZN-1 (COH-1000W): Primal Rage II, and PSX fixes it needs (#2109)
+67e99574 2026-10-22 Merge pull request #2108 from zanac/atlus
+45d35765 2026-10-22 Merge pull request #2107 from zanac/capcom-zn
+1c23227c 2026-10-22 Merge pull request #2106 from zanac/visco
+d8ddd5b9 2026-10-22 SH-2: FRT clock / 128 and MAC saturation as the hardwareSh2 fixes (#2105)
+a514e1f0 2026-10-22 Eighting / Raizing (COH-1002E): the MAME sets, 68000 + YMF271 sound (#2104)
+d0dd0538 2026-10-22 PSX SPU: ADSR envelopes, SPUSTAT, end and repeat flags (#2103)
+73fcfe41 2026-10-22 astrocde: draw each frame once and drop the per-pixel modulo (faster Gorf) (#2102)
+e36928fa 2026-10-22 SH-2: print the 64-bit division trace without the C99 %lld format (#2099)
+7d9da4e9 2026-10-22 Taito FX-1B playable with the Taito Zoom sound board, PSX GPU missing GP0 commands (#2101)
+0f2695d0 2026-10-22 Jaleco Mega System 32: driver, video and YMF271 as current MAME, F-1 Super Battle, current MAME sets
+b96cd8c4 2026-10-22 Street Fighter Zero 3 Mix v0.32 (sfz3mix): CPS2Turbo driver (#2097)
+76a64e85 2026-10-22 segas32: Stadium Cross with the sets of current MAME (scross, scrossa, scrossu) (#2098)
+d9ef30cf 2026-10-22 Core: add set_display_aspect_ratio() to change the display aspect ratio at run time; CPS-3 wide mode
+d483d333 2026-10-21 Merge pull request #2095 from zanac/taito-fx1a
+d708f399 2026-10-21 Tecmo TPS (COH-1002M): all MAME sets playable with sound (#2094)
+dc3148e2 2026-10-21 Merge pull request #2091 from zanac/cps3-speed-enhanced
+ee687592 2026-10-21 Merge pull request #2092 from zanac/psxjit-codemap
+5e0aeb4c 2026-10-21 Merge pull request #2093 from zanac/carnevil-seattle-stable
+7ebb758a 2026-10-21 Merge pull request #2090 from zanac/model2-enhanced-speed
+ffc76668 2026-10-21 Merge pull request #2089 from zanac/model1
+8343ab6b 2026-10-21 model2: light gun crosshairs (Virtua Cop, Virtua Cop 2, The House of the Dead) (#2088)
+38a7da6e 2026-10-21 Hard disks: keep 4 MB of decompressed hunks per disk (#2087)
+59f7ca7c 2026-10-21 i960: C89 fallback for logb() (MSVC 2005 link error) (#2086)
+9aece938 2026-10-20 Sega Model 2 (original, 2A, 2B, 2C): backport from current MAME, 84 sets (#2084)
+505733a2 2026-10-20 MIPS3: fix the 32-bit x86 build (undefined mips3_* speedup symbols) (#2085)
+23a56e6a 2026-10-20 Sony ZN-1/ZN-2: Capcom games playable with sound and PSX recompiler (#2081)
+28bb8832 2026-10-20 Killer Instinct 1/2: wait states on boot EPROM data reads (attract mode music) (#2083)
+149c6e26 2026-10-20 Killer Instinct 1 & 2: current MAME sets, MIPS III and ADSP-2100 recompilers, fast on low-end ARM (C
+5bd572a2 2026-10-20 Voodoo: fix texture RAM writes on big-endian hosts (#883) (#2080)
+5262c777 2026-10-20 Hard disks: read CHDs with libchdr, drop the legacy CHD code (#2072)
+a27a08f6 2026-10-20 System 1: rerom Shooting Master and Choplifter to current MAME (#2078)
+2a14d0c3 2026-10-20 S12 ciFix the macOS build of the MIPS recompiler (sljit) from #2070 (#2077)
+f32b6d8a 2026-10-19 Backport Namco System 11/12 (Tekken series, Soul Calibur) with sound, MIPS recompiler - C89/MSVC/ARM
+0aaf055d 2026-10-19 Input: self-centering analog controls return at the key speed (#2075)
+c53f2b42 2026-10-19 TMS34010: MMTM leaves the N flag alone on the 34010 (#2076)
+7b46a717 2026-10-19 Midway T-unit / Wolf-unit: save state support (MK2, UMK3) and UMK3 palette hack fix (#2073)
+ce908de1 2026-10-19 System 1: emulate the 8751 MCU for Shooting Master and Choplifter (#1934) (#2074)
+fbd98827 2026-10-19 Merge pull request #2071 from zanac/raiden2
+a6087d4e 2026-10-19 Backport PGM follow-up: C89/MSVC cleanup and IGS023 video (sprite zoom, priority, IRQs) (#2069)
+fdb7a574 2026-10-19 Backport PolyGame Master (PGM) (#2067)
+521a327d 2026-10-15 Add spf2xpri (Super Puzzle Fighter 2 X', hack) (#2062)
+b12d6012 2026-10-13 Merge pull request #2058 from zanac/mp_addams
+fd01c495 2026-10-13 Merge pull request #2055 from zanac/master
+125

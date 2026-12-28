@@ -1,0 +1,1062 @@
+bb6b329a 2026-12-18 IGS PGM2: Oriental Legend 2, Knights of Valour 2 New Legend, DoDonPachi Dai-Ou-Jou Tamashii, Kn
+  orleg2       added        new          -> New games line 327
+  orleg2_103   added        new          -> New Clones line 1071
+  orleg2_101   added        new          -> New Clones line 1070
+  orleg2_104cn added        new          -> New Clones line 1457
+  orleg2_103cn added        new          -> New Clones line 1456
+  orleg2_101cn added        new          -> New Clones line 1455
+  orleg2_104jp added        new          -> New Clones line 1219
+  orleg2_103jp added        new          -> New Clones line 1218
+  orleg2_101jp added        new          -> New Clones line 1217
+  kov2nl       added        new          -> New games line 252
+  kov2nl_301   added        new          -> New Clones line 956
+  kov2nl_300   added        new          -> New Clones line 955
+  kov2nl_302cn added        new          -> New Clones line 1222
+  kov2nl_301cn added        new          -> New Clones line 1221
+  kov2nl_300cn added        new          -> New Clones line 1220
+  ddpdojt      added        new          -> New games line 134
+  kov3         added        new          -> New games line 254
+  kov3_102     added        new          -> New Clones line 963
+  kov3_101     added        new          -> New Clones line 962
+  kov3_100     added        new          -> New Clones line 961
+  kof98umh     added        new          -> New games line 513
+  ddp2         added        new          -> New games line 135
+a5b964d7 2026-12-17 SemiCom / F2 System 68000 games: crospang.c from current MAME, SemiCom Tumble Pop hardware sets
+  cookbiba     added        new          -> New Clones line 668
+  pangpang     added        new          -> New games line 338
+  metlsavr     added        new          -> New games line 288
+  magicbal     added        new          -> New games line 273
+  wlstar       added        new          -> New games line 569
+  carket       added        new          -> New games line 73
+  wondl96      added        new          -> New games line 568
+  semibase     added        new          -> New games line 313
+  dquizgo      added        new          -> New games line 112
+  heuksun      added        new          -> New games line 213
+  bestri       added        new          -> New games line 54
+  bestria      added        new          -> New Clones line 631
+  pitapat      added        new          -> New games line 351
+  pitapata     added        new          -> New Clones line 1087
+fe7d0e98 2026-12-14 Merge pull request #2242 from zanac/hyperstone2
+  klondkp      added        new          -> New games line 248
+  crazywar     added        new          -> New games line 100
+  mosaicf2     added        new          -> New games line 302
+  royalpk2     added        still GAME_NOT_WORKING now -> no line (rule)
+  pasha2       added        new          -> New games line 342
+  dynabomb     added        new          -> New games line 149
+  legendoh     added        new          -> New games line 264
+  sb2003       added        new          -> New games line 474
+  sb2003a      added        new          -> New Clones line 1305
+  spotty       added        new          -> New games line 450
+  gstream      added        new          -> New games line 174
+  x2222        added        new          -> New games line 576
+  x2222o       added        new          -> New Clones line 1452
+  mjsenpu      added        new          -> New games line 275
+5c844d2a 2026-12-13 Hyperstone games: vamphalf.c from current MAME, new eolith.c and dgpix.c, QS1000 and KS0164 (#2
+  coolmini     added        new          -> New games line 98
+  coolminii    added        new          -> New Clones line 670
+  jmpbreak     added        new          -> New games line 239
+  jmpbreaka    added        new          -> New Clones line 936
+  poosho       added        new          -> New games line 360
+  newxpang     added        new          -> New games line 321
+  newxpanga    added        new          -> New Clones line 1056
+  worldadv     added        still GAME_NOT_WORKING now -> no line (rule)
+  solitaire    added        new          -> New games line 436
+  suplup       added        new          -> New games line 479
+  luplup       added        new          -> New Clones line 984
+  luplup29     added        new          -> New Clones line 983
+  luplup10     added        new          -> New Clones line 982
+  puzlbang     added        new          -> New Clones line 1116
+  puzlbanga    added        new          -> New Clones line 1115
+  vamphalfr1   added        new          -> New Clones line 1395
+  vamphalfk    added        fixed (0.78 vamphalf, preliminary) -> Games fixed line 1868
+  dquizgo2     added        new          -> New games line 113
+  misncrft     added        still GAME_NOT_WORKING now -> no line (rule)
+  misncrfta    added        still GAME_NOT_WORKING now -> no line (rule)
+  mrdig        added        new          -> New games line 305
+  dtfamily     added        new          -> New games line 125
+  finalgdr     added        new          -> New games line 161
+  mrkicker     added        new          -> New games line 309
+  mrkickera    added        still GAME_NOT_WORKING now -> no line (rule)
+  toyland      added        new          -> New games line 531
+  wivernwg     added        new          -> New games line 566
+  wyvernwg     added        new          -> New Clones line 1438
+  wyvernwga    added        new          -> New Clones line 1439
+  aoh          added        new          -> New games line 26
+  boonggab     added        new          -> New games line 61
+  yorijori     added        still GAME_NOT_WORKING now -> no line (rule)
+  linkypip     added        new          -> New games line 267
+  ironfort     added        new          -> New games line 229
+  ironfortc    added        new          -> New Clones line 877
+  hidnctcha    added        new          -> New Clones line 892
+  raccoon      added        still GAME_NOT_WORKING now -> no line (rule)
+  puzzlekg     added        new          -> New games line 373
+  candy        added        new          -> New games line 71
+  hidctch2     added        new          -> New games line 214
+  hidctch2a    added        new          -> New Clones line 893
+  hidnc2k      added        new          -> New games line 215
+  landbrka     added        fixed (0.78 landbrk, preliminary) -> Games fixed line 1677
+  landbrkb     added        new          -> New Clones line 974
+  nhidctch     added        new          -> New games line 322
+  penfan       added        new          -> New games line 343
+  penfana      added        new          -> New Clones line 1076
+  stealsee     added        new          -> New games line 457
+  hidctch3     added        new          -> New games line 216
+  fort2b       added        new          -> New games line 170
+  fort2ba      added        new          -> New Clones line 822
+  elfin        added        new          -> New games line 153
+  jumpjump     added        new          -> New games line 237
+  xfilesk      added        fixed (0.78 xfiles, preliminary) -> Games fixed line 1841
+  kdynastg     added        new          -> New games line 247
+  letsdnce     added        still GAME_NOT_WORKING now -> no line (rule)
+  btplay2k     added        still GAME_NOT_WORKING now -> no line (rule)
+  fmaniac2p    added        new          -> New games line 164
+  fmaniac3     added        new          -> New games line 165
+  xfiles       flag removed new          -> New games line 519
+  hidnctch     flag removed fixed (0.78 hidnctch, preliminary) -> Games fixed line 1659
+  landbrk      flag removed new          -> New games line 259
+  vamphalf     flag removed new          -> New games line 543
+b1ea28e0 2026-12-09 Merge pull request #2239 from zanac/cchip-pr
+  opwolfa      added        new          -> New Clones line 1069
+  opwolfj      added        new          -> New Clones line 1067
+  opwolfjsc    added        new          -> New Clones line 1068
+  opwolfu      added        a 0.78 set that worked (0.78 name opwolf): no game-list line needed
+  rbisland     added        a 0.78 set that worked (0.78 name rainbow): no game-list line needed
+  rbislando    added        a 0.78 set that worked (0.78 name rainbowo): no game-list line needed
+  rbislande    added        a 0.78 set that worked (0.78 name rainbowe): no game-list line needed
+  volfiedo     added        new          -> New Clones line 1420
+  volfieduo    added        new          -> New Clones line 1419
+  volfiedjo    added        new          -> New Clones line 1418
+  bonzeadvo    added        new          -> New Clones line 639
+  bonzeadvu    added        a 0.78 set that worked (0.78 name bonzeadu): no game-list line needed
+  jigkmgria    added        new          -> New Clones line 910
+  bonzeadvp    added        new          -> New Clones line 640
+  bonzeadvp2   added        new          -> New Clones line 641
+  supermanu    added        new          -> New Clones line 1327
+  supermanj    added        new          -> New Clones line 1326
+bc286cbd 2026-12-07 Merge pull request #2235 from zanac/segaybd-pr
+  gforce2      added        new          -> New games line 179
+  gforce2sd    added        new          -> New Clones line 832
+  gforce2ja    added        new          -> New Clones line 831
+  gforce2j     added        new          -> New Clones line 830
+  gloc         added        new          -> New games line 173
+  glocj        added        new          -> New Clones line 825
+  glocu        added        new          -> New Clones line 826
+  glocr360     added        new          -> New Clones line 828
+  glocr360j    added        new          -> New Clones line 827
+  pdrift       added        new          -> New games line 362
+  pdrifta      added        new          -> New Clones line 1098
+  pdrifte      added        new          -> New Clones line 1099
+  pdriftj      added        new          -> New Clones line 1097
+  pdriftjb     added        new          -> New Clones line 1096
+  pdriftja     added        new          -> New Clones line 1095
+  pdriftl      added        still GAME_NOT_WORKING now -> no line (rule)
+  rchase       added        new          -> New games line 387
+  rchasej      added        new          -> New Clones line 1187
+  rchasejb     added        new          -> New Clones line 1188
+  strkfgtr     added        new          -> New games line 470
+  strkfgtrj    added        new          -> New Clones line 1303
+2a60eda7 2026-11-19 CPS2: add Darkstalkers 3 (Vampire Savior 2 full roster English and Jap bootleg), vsav2e (#2219)
+  vsav2e       added        new          -> New Clones line 700
+fde3d46f 2026-11-14 Merge pull request #2217 from zanac/puyopuy2e
+  puyopuy2e    added        new          -> New Clones line 1106
+b8f3861f 2026-11-13 cps2, neogeo: Fix-It Felix Jr. (fixfelc2, fixfelng) (#2216)
+  fixfelc2     added        new          -> New Hacks line 1485
+  fixfelng     added        new          -> New Hacks line 1486
+13da075a 2026-11-09 Merge pull request #2214 from zanac/sega119
+  119          added        new          -> New games line 14
+4f6b3b46 2026-11-09 cps2, neogeo: Super Puzzle Fighter 2 Turbo X" (spf2enh, spf2ng) (#2213)
+  spf2enh      added        new          -> New Hacks line 1505
+  spf2ng       added        new          -> New Hacks line 1506
+34988bc1 2026-11-05 Namco System 22 / Super System 22 from current MAME (#2206)
+  namcoc74     added        not in the core now (removed or renamed later)
+  ridgerac     added        new          -> New games line 395
+  ridgeraca    added        new          -> New Clones line 1203
+  ridgeracb    added        new          -> New Clones line 1201
+  ridgeracc    added        new          -> New Clones line 1202
+  ridgeracj    added        fixed (0.78 ridgeraj, preliminary) -> Games fixed line 1748
+  ridgera2     added        new          -> New games line 396
+  ridgera2j    added        new          -> New Clones line 1204
+  ridgera2ja   added        new          -> New Clones line 1205
+  ridgera28    added        new          -> New Clones line 1206
+  raverace     added        fixed (0.78 raveracw, preliminary) -> Games fixed line 1745
+  raveracej    added        new          -> New Clones line 1190
+  raveraceja   added        new          -> New Clones line 1191
+  acedrive     added        fixed (0.78 acedrvrw, preliminary) -> Games fixed line 1522
+  victlap      added        new          -> New games line 21
+  victlapa     added        fixed (0.78 victlapw, preliminary) -> Games fixed line 1523
+  victlapj     added        new          -> New Clones line 591
+  alpinerjc    added        new          -> New Clones line 603
+  cybrcyccj    added        new          -> New Clones line 684
+  dirtdash     added        new          -> New games line 129
+  dirtdasha    added        new          -> New Clones line 723
+  dirtdashb    added        new          -> New Clones line 724
+  dirtdashj    added        new          -> New Clones line 722
+  timecris     added        new          -> New games line 523
+  timecrisa    added        new          -> New Clones line 1377
+  timecrisj    added        fixed (0.78 timecrsa, preliminary) -> Games fixed line 1847
+  propcyclj    added        new          -> New Clones line 1102
+  alpines      added        new          -> New games line 36
+  tokyowar     added        new          -> New games line 524
+  tokyowarj    added        new          -> New Clones line 1379
+  aquajet      added        new          -> New games line 37
+  alpinr2b     added        new          -> New games line 35
+  alpinr2a     added        new          -> New Clones line 604
+  adillor      added        new          -> New games line 39
+  adillorj     added        new          -> New Clones line 605
+  cybrcomm     flag removed fixed (0.78 cybrcomm, preliminary) -> Games fixed line 1577
+  alpinerd     flag removed fixed (0.78 alpinerd, preliminary) -> Games fixed line 1536
+  alpinerc     flag removed fixed (0.78 alpinerc, preliminary) -> Games fixed line 1535
+  airco22b     flag removed fixed (0.78 airco22b, preliminary) -> Games fixed line 1529
+  cybrcycc     flag removed fixed (0.78 cybrcycc, preliminary) -> Games fixed line 1578
+91f2f15e 2026-11-04 ST-V: Cotton Boomerang English translation (cottonbme) (#2204)
+  cottonbme    added        new          -> New Clones line 678
+b974d670 2026-11-04 Golden Axe: the FD1094 sets goldnaxb, goldnaxc and goldnaxj working (#2203)
+  goldnaxj     flag removed fixed (0.78 goldnaxj, preliminary) -> Games fixed line 1643
+  goldnaxb     flag removed fixed (0.78 goldnaxb, preliminary) -> Games fixed line 1642
+  goldnaxc     flag removed fixed (0.78 goldnaxc, preliminary) -> Games fixed line 1644
+90149e76 2026-10-31 Sega ST-V: cotton2e and puyosune, English translation bootlegs (#2185)
+  cotton2e     added        new          -> New Clones line 677
+  puyosune     added        new          -> New Clones line 1107
+273f904d 2026-10-31 Sega ST-V: driver, VDP1/VDP2 video and SCU from current MAME, optional SH-2 recompiler and thre
+  sasissu      added        fixed (0.78 sassisu, preliminary) -> Games fixed line 1828
+  sanjeon      added        new          -> New Clones line 697
+  critcrsh     added        new          -> New games line 101
+  tatacot      added        new          -> New Clones line 1333
+  danchiq      added        new          -> New games line 109
+  micrombc     added        new          -> New games line 291
+  patocar      added        new          -> New games line 208
+  skychal      added        new          -> New games line 430
+  supgoal      added        new          -> New games line 320
+  techbowl     added        new          -> New games line 493
+  wasafari     added        still GAME_NOT_WORKING now -> no line (rule)
+  smleague     added        fixed (0.78 sleague, preliminary) -> Games fixed line 1822
+  znpwfvt      added        new          -> New Clones line 602
+  znpwfve      added        new          -> New Clones line 601
+  fhboxers     flag removed fixed (0.78 fhboxers, preliminary) -> Games fixed line 1630
+  kiwames      flag removed fixed (0.78 kiwames, preliminary) -> Games fixed line 1736
+  groovef      flag removed fixed (0.78 groovef, preliminary) -> Games fixed line 1731
+  danchih      flag removed fixed (0.78 danchih, preliminary) -> Games fixed line 1582
+  elandore     flag removed fixed (0.78 elandore, preliminary) -> Games fixed line 1614
+  myfairld     flag removed fixed (0.78 myfairld, preliminary) -> Games fixed line 1873
+  rsgun        flag removed fixed (0.78 rsgun, preliminary) -> Games fixed line 1741
+  finlarch     flag removed fixed (0.78 finlarch, preliminary) -> Games fixed line 1615
+  suikoenb     flag removed fixed (0.78 suikoenb, preliminary) -> Games fixed line 1816
+  vfremix      flag removed fixed (0.78 vfremix, preliminary) -> Games fixed line 1871
+  astrass      flag removed fixed (0.78 astrass, preliminary) -> Games fixed line 1541
+  batmanfr     flag removed fixed (0.78 batmanfr, preliminary) -> Games fixed line 1549
+  decathlt     flag removed fixed (0.78 decathlt, preliminary) -> Games fixed line 1585
+  ffreveng     flag removed fixed (0.78 ffreveng, preliminary) -> Games fixed line 1616
+  findlove     flag removed fixed (0.78 findlove, preliminary) -> Games fixed line 1621
+  gaxeduel     flag removed fixed (0.78 gaxeduel, preliminary) -> Games fixed line 1645
+  introdon     flag removed fixed (0.78 introdon, preliminary) -> Games fixed line 1671
+  maruchan     flag removed fixed (0.78 maruchan, preliminary) -> Games fixed line 1686
+  pblbeach     flag removed fixed (0.78 pblbeach, preliminary) -> Games fixed line 1723
+  seabass      flag removed fixed (0.78 seabass, preliminary) -> Games fixed line 1762
+  sokyugrt     flag removed fixed (0.78 sokyugrt, preliminary) -> Games fixed line 1782
+  sss          flag removed fixed (0.78 sss, preliminary) -> Games fixed line 1795
+  twcup98      flag removed fixed (0.78 twcup98, preliminary) -> Games fixed line 1834
+  vmahjong     flag removed fixed (0.78 vmahjong, preliminary) -> Games fixed line 1872
+  znpwfv       flag removed fixed (0.78 znpwfv, preliminary) -> Games fixed line 1890
+b47967f1 2026-10-30 Sega System E MC-8123, Super Hang-On, Enduro Racer backports; Zero Team save states (#2183)
+  endurora     added        new          -> New Clones line 792
+  endurorb     added        new          -> New Clones line 793
+  enduror1     added        new          -> New Clones line 794
+  endurord     added        new          -> New Clones line 790
+  enduror1d    added        new          -> New Clones line 791
+  shangon1     added        fixed (0.78 shangon, preliminary) -> Games fixed line 1819
+  shangon2     added        a 0.78 set that worked (0.78 name shangonb): no game-list line needed
+  shangon3     added        new          -> New Clones line 1311
+  shangon3d    added        new          -> New Clones line 1310
+  shangonle    added        new          -> New Clones line 981
+  shangonrb    added        new          -> New Clones line 1309
+  shangonrb2   added        new          -> New Clones line 1308
+  shangon      flag removed new          -> New games line 478
+  opaopa       flag removed fixed (0.78 opaopa, preliminary) -> Games fixed line 1718
+  fantzn2      flag removed fixed (0.78 fantzn2, preliminary) -> Games fixed line 1609
+  enduror      flag removed fixed (0.78 enduror, preliminary) -> Games fixed line 1604
+a1fb5c79 2026-10-30 Sega System C/C2 as in current MAME: segac2.c only C/C2, the Mega Drive part in machine/megadri
+  bloxeedu     added        new          -> New Clones line 638
+  columnsu     added        new          -> New Clones line 667
+  column2j     added        a 0.78 set that worked (0.78 name columns2): no game-list line needed
+  borencha     added        new          -> New Clones line 644
+  borenchj     added        new          -> New Clones line 643
+  ribbitj      added        new          -> New Clones line 1200
+  twinsqua     added        new          -> New games line 536
+  soniccar     added        new          -> New games line 559
+  puyo         added        new          -> New games line 370
+  puyobl       added        a 0.78 set that worked (0.78 name puyopuyb): no game-list line needed
+  puyoj        added        a 0.78 set that worked (0.78 name puyopuyo): no game-list line needed
+  puyoja       added        a 0.78 set that worked (0.78 name puyopuya): no game-list line needed
+  tantrbl4     added        new          -> New Clones line 1113
+  tantrbl3     added        new          -> New Clones line 1112
+  wwanpanm     added        new          -> New games line 555
+  wwanpanmo    added        new          -> New Clones line 1421
+  wwjumbo      added        new          -> New games line 556
+  wwmarine     added        new          -> New games line 557
+  wwpajero     added        new          -> New games line 558
+  anpanman     added        new          -> New games line 443
+  anpanmana    added        new          -> New Clones line 1241
+  sonicpop     added        new          -> New games line 417
+  sonicfgt     added        new          -> New games line 416
+  sonicfgtj    added        new          -> New Clones line 1232
+  stkclmnsj    added        a 0.78 set that worked (0.78 name stkclmns): no game-list line needed
+  ichirbl      added        new          -> New Clones line 1111
+  pclub        added        still GAME_NOT_WORKING now -> no line (rule)
+  pclubjv3     added        still GAME_NOT_WORKING now -> no line (rule)
+c6a2aa47 2026-10-29 Genie / Y-BOX and Sun Mixing boards in their own drivers (megadriv_ybox.c, megadriv_sunmix.c), 
+  jingling     added        new          -> New Clones line 911
+  puckpkmnb    added        a 0.78 set that worked (0.78 name puckpkmn): no game-list line needed
+  topshoot     added        new          -> New games line 527
+  songjang     flag removed new          -> New games line 437
+9649c818 2026-10-29 Sega Mega Drive bootlegs in their own driver (drivers/megadriv_acbl.c), as in current MAME (#21
+  barek2mb     added        new          -> New games line 47
+  barek3mba    added        still GAME_NOT_WORKING now -> no line (rule)
+  barekch      added        new          -> New games line 46
+  bk3ssrmb     added        still GAME_NOT_WORKING now -> no line (rule)
+  srssf2mb     added        still GAME_NOT_WORKING now -> no line (rule)
+  biohzdmb     added        new          -> New games line 57
+  mk3mdb       added        new          -> New games line 300
+  ssf2mdb      added        new          -> New games line 484
+  srmdb        added        new          -> New games line 472
+eb11c10f 2026-10-28 Sega Mega Play in its own driver (drivers/megaplay.c), as in current MAME (#2168)
+  mp_gaxe2a    added        new          -> New Clones line 876
+  mp_twcup     added        new          -> New games line 494
+34bf3c28 2026-10-27 Merge pull request #2165 from zanac/cotton
+  cottonu      added        new          -> New Clones line 675
+  cottonj      added        new          -> New Clones line 673
+  cottonja     added        fixed (0.78 cotton, preliminary) -> Games fixed line 1573
+  cottonud     added        new          -> New Clones line 674
+  cottonjd     added        new          -> New Clones line 672
+  cottonjad    added        new          -> New Clones line 671
+  astorm3      added        new          -> New Clones line 599
+  astormu      added        new          -> New Clones line 597
+  astormj      added        fixed (0.78 astorm, preliminary) -> Games fixed line 1532
+  astorm3d     added        new          -> New Clones line 598
+  astormud     added        new          -> New Clones line 596
+  astormjd     added        new          -> New Clones line 595
+  bloxeeda     added        new          -> New Clones line 637
+  bloxeedd     added        new          -> New Clones line 636
+  cltchitrj    added        new          -> New Clones line 665
+  cltchitrd    added        new          -> New Clones line 666
+  cltchitrjd   added        new          -> New Clones line 664
+  wwallyj      added        new          -> New games line 560
+  wwallyja     added        new          -> New Clones line 1423
+  wwallyja3p   added        new          -> New Clones line 1424
+  wwallyjd     added        new          -> New Clones line 1425
+  wwallyjad    added        new          -> New Clones line 1422
+  ddcrewu      added        fixed (0.78 ddcrew, preliminary) -> Games fixed line 1581
+  ddcrew2      added        new          -> New Clones line 693
+  ddcrew1      added        new          -> New Clones line 696
+  ddcrewj      added        new          -> New Clones line 690
+  ddcrewj2     added        new          -> New Clones line 688
+  ddcrewd      added        new          -> New Clones line 694
+  ddcrewud     added        new          -> New Clones line 691
+  ddcrew2d     added        new          -> New Clones line 692
+  ddcrew1d     added        new          -> New Clones line 695
+  ddcrewjd     added        new          -> New Clones line 689
+  ddcrewj2d    added        new          -> New Clones line 687
+  desertbr     added        new          -> New games line 122
+  desertbrj    added        new          -> New Clones line 717
+  desertbrd    added        new          -> New Clones line 718
+  desertbrjd   added        new          -> New Clones line 716
+  lghostu      added        new          -> New Clones line 977
+  lghostj      added        new          -> New Clones line 975
+  lghostd      added        new          -> New Clones line 978
+  lghostud     added        new          -> New Clones line 976
+  shdancerj    added        a 0.78 set that worked (0.78 name shdancrj): no game-list line needed
+  shdancer1    added        new          -> New Clones line 1235
+  cotton       flag removed fixed (0.78 cottona, preliminary) -> Games fixed line 1574
+  astorm       flag removed fixed (0.78 astorm2p, preliminary) -> Games fixed line 1533
+  bloxeed      flag removed fixed (0.78 bloxeed, preliminary) -> Games fixed line 1560
+  cltchitr     flag removed fixed (0.78 cltchitr, preliminary) -> Games fixed line 1570
+  lghost       flag removed new          -> New games line 260
+7a361d0d 2026-10-25 Merge pull request #2156 from zanac/mariner-sound
+  triplepa     added        new          -> New Clones line 1388
+  knockoutb    added        new          -> New Clones line 968
+  knockoutc    added        new          -> New Clones line 969
+  800fatha     added        new          -> New Clones line 590
+07424978 2026-10-25 Merge pull request #2152 from zanac/tx1
+  tx1          added        new          -> New games line 539
+  tx1jb        added        new          -> New Clones line 1391
+  tx1jc        added        new          -> New Clones line 1392
+  buggyboy     added        new          -> New games line 67
+  buggyboyb    added        new          -> New Clones line 655
+  buggyboyjr   added        new          -> New Clones line 654
+daf2aceb 2026-10-25 Merge pull request #2143 from zanac/mwalk
+  mwalk        added        fixed (0.78 moonwalk, preliminary) -> Games fixed line 1700
+  mwalku       added        fixed (0.78 moonwlka, preliminary) -> Games fixed line 1699
+  mwalkj       added        new          -> New Clones line 1037
+  mwalkd       added        new          -> New Clones line 1039
+  mwalkud      added        new          -> New Clones line 1038
+  mwalkjd      added        new          -> New Clones line 1036
+9dcf3f94 2026-10-25 Merge pull request #2150 from zanac/toaplan2-v25
+  dogyuuna     added        new          -> New Clones line 749
+  dogyuunb     added        new          -> New Clones line 750
+  dogyuunt     added        new          -> New Clones line 747
+  kbashk       added        new          -> New Clones line 970
+  kbashp       added        new          -> New Clones line 971
+  fixeightk    added        new          -> New Clones line 809
+  fixeighth    added        new          -> New Clones line 807
+  fixeighttw   added        new          -> New Clones line 814
+  fixeighta    added        new          -> New Clones line 812
+  fixeightu    added        new          -> New Clones line 816
+  fixeightj    added        new          -> New Clones line 818
+  fixeightt    added        new          -> New Clones line 806
+  fixeightkt   added        new          -> New Clones line 811
+  fixeightht   added        new          -> New Clones line 808
+  fixeighttwt  added        new          -> New Clones line 815
+  fixeightat   added        new          -> New Clones line 813
+  fixeightut   added        new          -> New Clones line 817
+  fixeightjt   added        new          -> New Clones line 819
+  fixeightbl   added        new          -> New Clones line 810
+  grindstma    added        a 0.78 set that worked (0.78 name grindsta): no game-list line needed
+  batsuguna    added        a 0.78 set that worked (0.78 name batsugun): no game-list line needed
+  batsugunc    added        new          -> New Clones line 619
+  batsugunb    added        new          -> New Clones line 618
+  batsugunsp   added        a 0.78 set that worked (0.78 name batugnsp): no game-list line needed
+  fixeight     flag removed fixed (0.78 fixeight, preliminary) -> Games fixed line 1625
+650346ec 2026-10-25 Cave CV1000: SH-3 (SH7709S) with recompiler, driver, EPIC12 blitter, YMZ770 Closes #751 (#2146)
+  mushisam     added        new          -> New games line 316
+  mushisama    added        new          -> New Clones line 1049
+  mushisamb    added        new          -> New Clones line 1048
+  ibara        added        new          -> New games line 222
+  ibarao       added        new          -> New Clones line 902
+  ibarablk     added        new          -> New games line 223
+  ibarablka    added        new          -> New Clones line 903
+  espgal2      added        new          -> New games line 156
+  espgal2a     added        new          -> New Clones line 795
+  espgal2b     added        new          -> New Clones line 796
+  mushitam     added        new          -> New games line 375
+  mushitama    added        new          -> New Clones line 1117
+  pinkswts     added        new          -> New games line 349
+  pinkswtsa    added        new          -> New Clones line 1085
+  pinkswtsb    added        new          -> New Clones line 1084
+  pinkswtsx    added        new          -> New Clones line 1086
+  pinkswtssc   added        new          -> New Hacks line 1500
+  futari15     added        new          -> New games line 318
+  futari15a    added        new          -> New Clones line 1052
+  futari10     added        new          -> New Clones line 1051
+  futaribl     added        new          -> New games line 317
+  futariblj    added        new          -> New Clones line 1050
+  mmpork       added        new          -> New games line 312
+  deathsml     added        new          -> New games line 116
+  dsmbl        added        new          -> New games line 117
+  ddpdfk       added        new          -> New games line 132
+  ddpdfk10     added        new          -> New Clones line 732
+  dfkbl        added        new          -> New games line 131
+4fd1c764 2026-10-24 Merge pull request #2135 from zanac/seibuspi-v2
+  senkyu       added        new          -> New games line 419
+  senkyua      added        new          -> New Clones line 1233
+  batlball     added        new          -> New Clones line 623
+  batlballo    added        new          -> New Clones line 622
+  batlballu    added        new          -> New Clones line 627
+  batlballa    added        new          -> New Clones line 624
+  batlballe    added        new          -> New Clones line 625
+  batlballpt   added        new          -> New Clones line 626
+  viprp1       added        new          -> New games line 547
+  viprp1k      added        new          -> New Clones line 1406
+  viprp1u      added        new          -> New Clones line 1409
+  viprp1ua     added        new          -> New Clones line 1410
+  viprp1j      added        new          -> New Clones line 1405
+  viprp1s      added        new          -> New Clones line 1408
+  viprp1h      added        new          -> New Clones line 1404
+  viprp1t      added        new          -> New Clones line 1403
+  viprp1pt     added        new          -> New Clones line 1407
+  viprp1ot     added        new          -> New Clones line 1400
+  viprp1oj     added        new          -> New Clones line 1402
+  viprp1hk     added        new          -> New Clones line 1401
+  rdft         added        new          -> New games line 383
+  rdftj        added        new          -> New Clones line 1139
+  rdftja       added        new          -> New Clones line 1140
+  rdftu        added        new          -> New Clones line 1145
+  rdftauge     added        new          -> New Clones line 1134
+  rdftua       added        new          -> New Clones line 1146
+  rdftjb       added        new          -> New Clones line 1141
+  rdftau       added        new          -> New Clones line 1132
+  rdftam       added        new          -> New Clones line 1137
+  rdftadi      added        new          -> New Clones line 1143
+  rdfta        added        new          -> New Clones line 1133
+  rdftgb       added        new          -> New Clones line 1135
+  rdftgr       added        new          -> New Clones line 1136
+  rdftit       added        new          -> New Clones line 1138
+  rdftadia     added        new          -> New Clones line 1142
+  rdft2        added        new          -> New games line 384
+  rdft2j       added        new          -> New Clones line 1149
+  rdft2a       added        new          -> New Clones line 1147
+  rdft2s       added        new          -> New Clones line 1154
+  rdft2ja      added        new          -> New Clones line 1150
+  rdft2aa      added        new          -> New Clones line 1153
+  rdft2it      added        new          -> New Clones line 1148
+  rdft2jb      added        new          -> New Clones line 1151
+  rdft2jc      added        new          -> New Clones line 1152
+  rdft2t       added        new          -> New Clones line 1155
+  rdft2u       added        new          -> New Clones line 1156
+  rfjet        added        new          -> New games line 385
+  rfjetu       added        new          -> New Clones line 1162
+  rfjetj       added        new          -> New Clones line 1159
+  rfjeta       added        new          -> New Clones line 1160
+  rfjett       added        new          -> New Clones line 1161
+  rdfts        added        new          -> New Clones line 1144
+  rdft2us      added        new          -> New Clones line 1157
+  rfjets       added        new          -> New Clones line 1163
+  rfjetsa      added        new          -> New Clones line 1164
+  rdft22kc     added        new          -> New Clones line 1158
+  rfjet2kc     added        new          -> New Clones line 1165
+03fc843a 2026-10-23 Namco System 10: MEM(M), MEM(N) and EXIO(G) boards from current MAME (14 sets) (#2125)
+  mrdrilr2j    added        new          -> New Clones line 1045
+  mrdrilr2u    added        new          -> New Clones line 1046
+  gjspace      added        new          -> New games line 184
+  knpuzzle     added        new          -> New games line 258
+  mrdrilrg     added        new          -> New games line 308
+  chocovdr     added        new          -> New games line 541
+  gamshara     added        new          -> New games line 183
+  gamsharao    added        new          -> New Clones line 834
+  panikuru     added        new          -> New games line 339
+  startrgn     added        new          -> New games line 455
+  konotako     added        new          -> New games line 257
+  ptblank3     added        new          -> New games line 358
+  gunbalina    added        new          -> New Clones line 878
+  mrdrilr2     flag removed new          -> New games line 307
+b79eb3e9 2026-10-23 Merge pull request #2118 from zanac/taito-gnet
+  chaoshea     added        new          -> New games line 80
+  chaosheaj    added        new          -> New Clones line 662
+  raycris      added        new          -> New games line 389
+  raycrisj     added        new          -> New Clones line 1192
+  spuzbobl     added        new          -> New games line 481
+  spuzboblj    added        new          -> New Clones line 1312
+  gobyrc       added        new          -> New games line 188
+  rcdego       added        new          -> New Clones line 1195
+  flipmaze     added        new          -> New games line 168
+  mawasunda    added        new          -> New games line 283
+  shikigam     added        new          -> New games line 424
+  shikigama    added        new          -> New Clones line 1236
+  sianniv      added        new          -> New games line 446
+  kollon       added        new          -> New games line 256
+  kollonc      added        new          -> New Clones line 972
+  otenamih     added        new          -> New games line 330
+  psyvaria     added        new          -> New games line 367
+  psyvarij     added        new          -> New Clones line 1105
+  psyvarrv     added        new          -> New games line 368
+  zokuoten     added        new          -> New games line 581
+  zokuotena    added        new          -> New Clones line 1463
+  zooo         added        new          -> New games line 582
+  otenamhf     added        new          -> New games line 331
+  mahjngoh     added        new          -> New games line 274
+  shanghss     added        new          -> New games line 423
+  soutenry     added        new          -> New games line 445
+  usagi        added        new          -> New games line 542
+  shangtou     added        new          -> New games line 422
+  nightrai     added        new          -> New games line 323
+  otenki       added        new          -> New games line 332
+  xiistag      added        new          -> New games line 579
+  aerofgtsg    added        new          -> New games line 25
+  brvbladeg    added        new          -> New games line 64
+  flamegung    added        new          -> New games line 167
+  ftimpactg    added        new          -> New games line 159
+  gdariusg     added        new          -> New games line 172
+  raystormg    added        new          -> New games line 391
+  shngmtkbg    added        new          -> New games line 421
+  tblkkuzug    added        new          -> New games line 506
+c0de8d54 2026-10-23 Merge pull request #2122 from zanac/asurabus-sets
+  asurabusj    added        new          -> New Clones line 610
+  asurabusja   added        new          -> New Clones line 611
+  asurabusjr   added        new          -> New Clones line 609
+ffc68e38 2026-10-23 epos: Tristar 9000 board from current MAME - The Dealer, Revenger '84, Beastie Feastie (#2117)
+  beastfp      added        a 0.78 set that worked (0.78 name beastf): no game-list line needed
+  revngr84     added        new          -> New games line 394
+  revenger     added        still GAME_NOT_WORKING now -> no line (rule)
+  dealer       flag removed fixed (0.78 dealer, preliminary) -> Games fixed line 1838
+65d2272c 2026-10-23 Namco System 12: the current MAME sets, light guns, Golgo 13, Kart Duel; PSX fixes they need (#
+  tekken3a     added        new          -> New Clones line 1345
+  tekken3b     added        new          -> New Clones line 1346
+  tekken3c     added        new          -> New Clones line 1347
+  tekken3d     added        new          -> New Clones line 1348
+  tekken3ua    added        new          -> New Clones line 1343
+  tekken3ud    added        new          -> New Clones line 1344
+  tekken3ja    added        new          -> New Clones line 1341
+  tekken3jd    added        new          -> New Clones line 1342
+  lbgrande     added        new          -> New games line 266
+  toukon3      added        new          -> New games line 425
+  sws98        added        new          -> New games line 488
+  tenkomor     added        new          -> New games line 502
+  tenkomorja1  added        new          -> New Clones line 1352
+  ptblank2     added        new          -> New games line 357
+  gunbarl      added        new          -> New Clones line 880
+  tektagtc1a   added        new          -> New Clones line 1351
+  tektagtja3   added        still GAME_NOT_WORKING now -> no line (rule)
+  tektagtjb    added        still GAME_NOT_WORKING now -> no line (rule)
+  ghlpanic     added        new          -> New games line 186
+  ohbakyuun    added        new          -> New Clones line 1065
+  sws2000      added        still GAME_NOT_WORKING now -> no line (rule)
+  kartduel     added        new          -> New games line 244
+  kartduelja   added        new          -> New Clones line 938
+  g13knd       added        new          -> New games line 196
+  golgo13      flag removed fixed (0.78 golgo13, preliminary) -> Games fixed line 1648
+db6bffda 2026-10-22 ZN: Beastorizer bootleg as MAME beastrzrb, drop the taitofx1 placeholder, BIOS sets in the XML 
+  beastrzrb    added        fixed (0.78 beastrzb, preliminary) -> Games fixed line 1555
+17c28f93 2026-10-22 Merge pull request #2112 from zanac/nbajamex-zn
+  nbajamexa    added        fixed (0.78 nbajamex, preliminary) -> Games fixed line 1708
+  nbajamex     flag removed new          -> New games line 319
+483d8545 2026-10-22 Acclaim ZN-1 (COH-1000A): Judge Dredd, light guns (#2110)
+  jdredd       flag removed fixed (0.78 jdredd, preliminary) -> Games fixed line 1669
+  jdreddb      flag removed fixed (0.78 jdreddb, preliminary) -> Games fixed line 1668
+4e969624 2026-10-22 Atari ZN-1 (COH-1000W): Primal Rage II, and PSX fixes it needs (#2109)
+  primrag2     flag removed fixed (0.78 primrag2, preliminary) -> Games fixed line 1733
+67e99574 2026-10-22 Merge pull request #2108 from zanac/atlus
+  hvnsgate     added        new          -> New games line 210
+45d35765 2026-10-22 Merge pull request #2107 from zanac/capcom-zn
+  ts2u         added        new          -> New Clones line 621
+  ts2ua        added        fixed (0.78 ts2, preliminary) -> Games fixed line 1551
+  ts2ja        added        fixed (0.78 ts2j, preliminary) -> Games fixed line 1550
+  stargladj    added        new          -> New Clones line 1256
+  glpracrj     added        fixed (0.78 glpracr, preliminary) -> Games fixed line 1634
+  sfexu        added        new          -> New Clones line 1264
+  sfexa        added        fixed (0.78 sfex, preliminary) -> Games fixed line 1800
+  sfexpu1      added        fixed (0.78 sfexp, preliminary) -> Games fixed line 1803
+  sfexpj1      added        fixed (0.78 sfexpj, preliminary) -> Games fixed line 1802
+  rvschoolu    added        fixed (0.78 rvschool, preliminary) -> Games fixed line 1750
+  rvschoola    added        new          -> New Clones line 1210
+  jgakuen1     added        fixed (0.78 jgakuen, preliminary) -> Games fixed line 1768
+  sfex2u       added        new          -> New Clones line 1269
+  sfex2u1      added        new          -> New Clones line 1268
+  sfex2a       added        new          -> New Clones line 1266
+  sfex2h       added        new          -> New Clones line 1267
+  sfex2j       added        fixed (0.78 sfex2, preliminary) -> Games fixed line 1804
+  plsmaswd     added        new          -> New games line 353
+  plsmaswda    added        new          -> New Clones line 1088
+  stargld2     added        fixed (0.78 sg2j, preliminary) -> Games fixed line 1792
+  techromnu    added        new          -> New Clones line 1336
+  techromna    added        new          -> New Clones line 1335
+  sfex2pu      added        new          -> New Clones line 1272
+  sfex2pa      added        new          -> New Clones line 1270
+  sfex2ph      added        new          -> New Clones line 1271
+  sfex2pj      added        fixed (0.78 sfex2p, preliminary) -> Games fixed line 1805
+  strider2u    added        fixed (0.78 strider2, preliminary) -> Games fixed line 1813
+  strider2a    added        fixed (0.78 stridr2a, preliminary) -> Games fixed line 1812
+1c23227c 2026-10-22 Merge pull request #2106 from zanac/visco
+  aerofgts     added        new          -> New games line 24
+  aerofgtst    added        new          -> New Clones line 593
+  sncwgltd     flag removed fixed (0.78 sncwgltd, preliminary) -> Games fixed line 1781
+a514e1f0 2026-10-22 Eighting / Raizing (COH-1002E): the MAME sets, 68000 + YMF271 sound (#2104)
+  beastrzra    added        new          -> New Clones line 630
+  bldyroar     added        new          -> New Clones line 632
+  bldyror2     added        new          -> New games line 58
+  bldyror2u    added        new          -> New Clones line 635
+  bldyror2a    added        new          -> New Clones line 633
+  bldyror2j    added        new          -> New Clones line 634
+  brvbladeu    added        new          -> New Clones line 648
+  brvbladea    added        new          -> New Clones line 646
+  brvbladej    added        new          -> New Clones line 647
+  beastrzr     flag removed fixed (0.78 beastrzr, preliminary) -> Games fixed line 1556
+  brvblade     flag removed fixed (0.78 brvblade, preliminary) -> Games fixed line 1563
+7d9da4e9 2026-10-22 Taito FX-1B playable with the Taito Zoom sound board, PSX GPU missing GP0 commands (#2101)
+  raystormo    added        new          -> New Clones line 1194
+  raystormu    added        new          -> New Clones line 1193
+  raystormj    added        fixed (0.78 raystorm, preliminary) -> Games fixed line 1746
+  ftimpact     added        new          -> New Clones line 801
+  ftimpactu    added        new          -> New Clones line 799
+  ftimpactj    added        new          -> New Clones line 800
+  gdariusu     added        new          -> New Clones line 823
+  gdariusj     added        fixed (0.78 gdarius, preliminary) -> Games fixed line 1632
+  raystorm     flag removed new          -> New games line 390
+  ftimpcta     flag removed fixed (0.78 ftimpcta, preliminary) -> Games fixed line 1613
+  gdarius2     flag removed fixed (0.78 gdarius2, preliminary) -> Games fixed line 1633
+  gdarius      flag removed new          -> New Clones line 824
+0f2695d0 2026-10-22 Jaleco Mega System 32: driver, video and YMF271 as current MAME, F-1 Super Battle, current MAME
+  hayaosi2     added        a 0.78 set that worked (0.78 name hayaosi1): no game-list line needed
+  hayaosi3     added        new          -> New games line 209
+  hayaosi3a    added        new          -> New Clones line 884
+  suchie2      added        a 0.78 set that worked (0.78 name 47pie2): no game-list line needed
+  suchie2o     added        a 0.78 set that worked (0.78 name 47pie2o): no game-list line needed
+  p47acesa     added        a 0.78 set that worked (0.78 name p47aces): no game-list line needed
+  akissa       added        new          -> New Clones line 988
+  kirarasta    added        new          -> New Clones line 1213
+  wpksocv2     added        new          -> New games line 572
+  f1superb     flag removed fixed (0.78 f1superb, preliminary) -> Games fixed line 1606
+b96cd8c4 2026-10-22 Street Fighter Zero 3 Mix v0.32 (sfz3mix): CPS2Turbo driver (#2097)
+  sfz3mix      added        new          -> New Hacks line 1504
+76a64e85 2026-10-22 segas32: Stadium Cross with the sets of current MAME (scross, scrossa, scrossu) (#2098)
+  scrossa      added        new          -> New Clones line 1255
+  scrossu      added        new          -> New Clones line 1254
+d9ef30cf 2026-10-22 Core: add set_display_aspect_ratio() to change the display aspect ratio at run time; CPS-3 wide
+  sfiii3ws     added        new          -> New Hacks line 1503
+d483d333 2026-10-21 Merge pull request #2095 from zanac/taito-fx1a
+  sfchampo     added        new          -> New Clones line 1307
+  sfchampu     added        new          -> New Clones line 1306
+  sfchampj     added        fixed (0.78 sfchamp, preliminary) -> Games fixed line 1817
+  psyforcej    added        new          -> New Clones line 1103
+  psyforcex    added        new          -> New Clones line 1104
+  mgcldtex     added        fixed (0.78 mgcldate, preliminary) -> Games fixed line 1684
+  sfchamp      flag removed new          -> New games line 476
+  psyforce     flag removed fixed (0.78 psyforce, preliminary) -> Games fixed line 1738
+  mgcldate     flag removed fixed (0.78 mgcldtea, preliminary) -> Games fixed line 1683
+d708f399 2026-10-21 Tecmo TPS (COH-1002M): all MAME sets playable with sound (#2094)
+  glpracr2j    added        fixed (0.78 glprac2j, preliminary) -> Games fixed line 1636
+  glpracr2l    added        fixed (0.78 glprac2l, preliminary) -> Games fixed line 1637
+  doappk       added        new          -> New Clones line 709
+  cbaj         added        new          -> New games line 97
+  cbajbl       added        new          -> New Clones line 669
+  shngmtkb     added        new          -> New games line 420
+  glpracr3     added        new          -> New games line 181
+  glpracr3j    added        new          -> New Clones line 833
+  flamegun     added        new          -> New games line 166
+  flamegunj    added        new          -> New Clones line 820
+  lpadv        added        new          -> New games line 268
+  tblkkuzu     added        new          -> New games line 505
+  1on1gov      added        new          -> New games line 13
+  twcupmil     added        new          -> New games line 495
+  mfjump       added        new          -> New games line 296
+  glpracr2     flag removed fixed (0.78 glpracr2, preliminary) -> Games fixed line 1635
+  doapp        flag removed fixed (0.78 doapp, preliminary) -> Games fixed line 1584
+  tondemo      flag removed fixed (0.78 tondemo, preliminary) -> Games fixed line 1852
+dc3148e2 2026-10-21 Merge pull request #2091 from zanac/cps3-speed-enhanced
+  redearth     added        new          -> New games line 393
+  warzard      added        new          -> New Clones line 1427
+  redearthn    added        new          -> New Clones line 1197
+  redearthr1   added        new          -> New Clones line 1198
+  warzardr1    added        new          -> New Clones line 1426
+  redearthnr1  added        new          -> New Clones line 1196
+  sfiii        added        new          -> New games line 467
+  sfiiiu       added        new          -> New Clones line 1292
+  sfiiia       added        new          -> New Clones line 1287
+  sfiiij       added        new          -> New Clones line 1291
+  sfiiih       added        new          -> New Clones line 1290
+  sfiiin       added        new          -> New Clones line 1288
+  sfiiina      added        new          -> New Clones line 1289
+  sfiii2       added        new          -> New games line 465
+  sfiii2j      added        new          -> New Clones line 1277
+  sfiii2h      added        new          -> New Clones line 1276
+  sfiii2a      added        new          -> New Clones line 1274
+  sfiii2n      added        new          -> New Clones line 1275
+  jojo         added        new          -> New games line 234
+  jojou        added        new          -> New Clones line 935
+  jojoa        added        new          -> New Clones line 929
+  jojoj        added        new          -> New Clones line 915
+  jojon        added        new          -> New Clones line 930
+  jojor1       added        new          -> New Clones line 932
+  jojour1      added        new          -> New Clones line 934
+  jojoar1      added        new          -> New Clones line 927
+  jojojr1      added        new          -> New Clones line 914
+  jojonr1      added        new          -> New Clones line 928
+  jojor2       added        new          -> New Clones line 931
+  jojour2      added        new          -> New Clones line 933
+  jojoar2      added        new          -> New Clones line 925
+  jojojr2      added        new          -> New Clones line 913
+  jojonr2      added        new          -> New Clones line 926
+  sfiii3       added        new          -> New games line 466
+  sfiii3u      added        new          -> New Clones line 1286
+  sfiii3j      added        new          -> New Clones line 1283
+  sfiii3n      added        new          -> New Clones line 1284
+  sfiii3na     added        new          -> New Clones line 1279
+  sfiii3r1     added        new          -> New Clones line 1280
+  sfiii3ur1    added        new          -> New Clones line 1285
+  sfiii3jr1    added        new          -> New Clones line 1281
+  sfiii3nr1    added        new          -> New Clones line 1282
+  sfiii3nar1   added        new          -> New Clones line 1278
+  jojoba       added        new          -> New games line 233
+  jojoban      added        new          -> New Clones line 920
+  jojobar1     added        new          -> New Clones line 923
+  jojobajr1    added        new          -> New Clones line 918
+  jojobanr1    added        new          -> New Clones line 919
+  jojobaner1   added        new          -> New Clones line 924
+  jojobar2     added        new          -> New Clones line 921
+  jojobajr2    added        new          -> New Clones line 916
+  jojobanr2    added        new          -> New Clones line 917
+  jojobaner2   added        new          -> New Clones line 922
+  sfiii4n      added        new          -> New Hacks line 1502
+5e0aeb4c 2026-10-21 Merge pull request #2093 from zanac/carnevil-seattle-stable
+  sfrush       flag removed fixed (0.78 sfrush, preliminary) -> Games fixed line 1759
+ffc76668 2026-10-21 Merge pull request #2089 from zanac/model1
+  vformula     added        new          -> New Clones line 1416
+  swa          added        new          -> New games line 456
+  swaj         added        new          -> New Clones line 1257
+  wingwar      added        new          -> New games line 565
+  wingwaru     added        new          -> New Clones line 1431
+  wingwarj     added        new          -> New Clones line 1430
+  wingwar360   added        new          -> New Clones line 1432
+  netmerc      added        new          -> New games line 411
+  vr           flag removed new          -> New games line 553
+9aece938 2026-10-20 Sega Model 2 (original, 2A, 2B, 2C): backport from current MAME, 84 sets (#2084)
+  vf2          added        new          -> New games line 552
+  vf2b         added        new          -> New Clones line 1415
+  vf2a         added        new          -> New Clones line 1414
+  vf2o         added        new          -> New Clones line 1413
+  vcop2        added        new          -> New games line 550
+  motoraid     added        new          -> New games line 303
+  motoraiddx   added        new          -> New Clones line 1044
+  skytargt     added        new          -> New games line 432
+  airwlkrs     added        new          -> New games line 29
+  manxtt       added        new          -> New games line 276
+  manxttc      added        new          -> New Clones line 1018
+  manxttdx     added        new          -> New Clones line 1017
+  hpyagu98     added        new          -> New games line 205
+  srallyc      added        new          -> New games line 412
+  srallycb     added        new          -> New Clones line 1228
+  srallycc     added        new          -> New Clones line 1227
+  srallycdx    added        new          -> New Clones line 1226
+  srallycdxa   added        new          -> New Clones line 1225
+  vcop         added        new          -> New games line 549
+  vcopa        added        new          -> New Clones line 1412
+  desert       added        new          -> New games line 123
+  daytona      added        new          -> New games line 114
+  daytonase    added        new          -> New Clones line 704
+  daytona93    added        new          -> New Clones line 702
+  daytonas     added        new          -> New Clones line 703
+  daytonat     added        new          -> New Hacks line 1475
+  daytonata    added        new          -> New Hacks line 1476
+  daytonam     added        new          -> New Hacks line 1474
+  daytonagtx   added        new          -> New Hacks line 1473
+  vstriker     added        new          -> New games line 554
+  vstrikero    added        new          -> New Clones line 1417
+  gunblade     added        new          -> New games line 201
+  rchase2      added        new          -> New games line 388
+  rchase2a     added        new          -> New Clones line 1189
+  doa          added        new          -> New games line 115
+  doab         added        new          -> New Clones line 708
+  doaa         added        new          -> New Clones line 707
+  doaab        added        new          -> New Clones line 706
+  doaae        added        new          -> New Clones line 705
+  zerogun      added        new          -> New games line 580
+  zerogunj     added        new          -> New Clones line 1461
+  zeroguna     added        new          -> New Clones line 1459
+  zerogunaj    added        new          -> New Clones line 1460
+  fvipers      added        new          -> New games line 160
+  fvipersb     added        new          -> New Clones line 804
+  fvipersa     added        new          -> New Clones line 803
+  von          added        new          -> New games line 104
+  vonu         added        new          -> New Clones line 686
+  vonj         added        new          -> New Clones line 685
+  schamp       added        new          -> New games line 439
+  sfight       added        new          -> New Clones line 1240
+  lastbrnx     added        new          -> New games line 261
+  lastbrnxu    added        new          -> New Clones line 979
+  lastbrnxj    added        new          -> New Clones line 980
+  dynamcop     added        new          -> New games line 150
+  dyndeka2     added        new          -> New Clones line 783
+  dynamcopb    added        new          -> New Clones line 781
+  dynamcopc    added        new          -> New Clones line 782
+  dyndeka2b    added        new          -> New Clones line 784
+  dynabb       added        new          -> New games line 147
+  dynabb97     added        new          -> New games line 148
+  indy500      added        new          -> New games line 227
+  indy500d     added        new          -> New Clones line 906
+  indy500to    added        new          -> New Clones line 907
+  sgt24h       added        new          -> New games line 477
+  stcc         added        new          -> New games line 414
+  stccb        added        new          -> New Clones line 1231
+  stcca        added        new          -> New Clones line 1230
+  stcco        added        new          -> New Clones line 1229
+  waverunr     added        new          -> New games line 561
+  skisuprg     added        new          -> New games line 413
+  bel          added        new          -> New games line 53
+  hotd         added        new          -> New games line 510
+  hotdo        added        new          -> New Clones line 1359
+  segawski     added        new          -> New games line 415
+  topskatr     added        new          -> New games line 528
+  topskatru    added        new          -> New Clones line 1383
+  topskatruo   added        new          -> New Clones line 1382
+  topskatrj    added        new          -> New Clones line 1381
+  overrev      added        new          -> New games line 333
+  overrevb     added        new          -> New Clones line 1074
+  overrevba    added        new          -> New Clones line 1073
+  pltkids      added        new          -> New games line 348
+  pltkidsa     added        new          -> New Clones line 1083
+23a56e6a 2026-10-20 Sony ZN-1/ZN-2: Capcom games playable with sound and PSX recompiler (#2081)
+  ts2          flag removed new          -> New games line 52
+  ts2j         flag removed new          -> New Clones line 620
+  starglad     flag removed fixed (0.78 starglad, preliminary) -> Games fixed line 1793
+  sfex         flag removed new          -> New games line 461
+  sfexj        flag removed fixed (0.78 sfexj, preliminary) -> Games fixed line 1801
+  glpracr      flag removed new          -> New games line 180
+  sfexp        flag removed new          -> New games line 462
+  sfexpj       flag removed new          -> New Clones line 1265
+  rvschool     flag removed new          -> New games line 398
+  jgakuen      flag removed new          -> New Clones line 1237
+  tgmj         flag removed fixed (0.78 tgmj, preliminary) -> Games fixed line 1837
+  sfex2        flag removed new          -> New games line 463
+  sg2j         flag removed not in the core now (removed or renamed later)
+  techromn     flag removed fixed (0.78 techromn, preliminary) -> Games fixed line 1833
+  kikaioh      flag removed fixed (0.78 kikaioh, preliminary) -> Games fixed line 1569
+  sfex2p       flag removed new          -> New games line 464
+  strider2     flag removed new          -> New games line 469
+  stridr2a     flag removed not in the core now (removed or renamed later)
+  shiryu2      flag removed fixed (0.78 shiryu2, preliminary) -> Games fixed line 1814
+149c6e26 2026-10-20 Killer Instinct 1 & 2: current MAME sets, MIPS III and ADSP-2100 recompilers, fast on low-end A
+  kinst14      added        a 0.78 set that worked (0.78 name kinst): no game-list line needed
+  kinst13      added        new          -> New Clones line 943
+  kinstp       added        new          -> New Clones line 942
+  kinst213     added        new          -> New Clones line 946
+  kinst211     added        new          -> New Clones line 945
+  kinst210     added        new          -> New Clones line 944
+a27a08f6 2026-10-20 System 1: rerom Shooting Master and Choplifter to current MAME (#2078)
+  choplift     added        a 0.78 set that worked (0.78 name chplft): no game-list line needed
+  chopliftu    added        a 0.78 set that worked (0.78 name chplftb): no game-list line needed
+  chopliftbl   added        a 0.78 set that worked (0.78 name chplftbl): no game-list line needed
+f32b6d8a 2026-10-19 Backport Namco System 11/12 (Tekken series, Soul Calibur) with sound, MIPS recompiler - C89/MSV
+  tekkenac     added        a 0.78 set that worked (0.78 name tekken): no game-list line needed
+  tekkenjb     added        a 0.78 set that worked (0.78 name tekkenb): no game-list line needed
+  tekken2ud    added        new          -> New Clones line 1340
+  tekken2ub    added        a 0.78 set that worked (0.78 name tekken2): no game-list line needed
+  tekken2jc    added        new          -> New Clones line 1339
+  tekken2jb    added        new          -> New Clones line 1338
+  tekken2ua    added        new          -> New Clones line 1337
+  souledgeuc   added        new          -> New Clones line 1249
+  souledgea    added        a 0.78 set that worked (0.78 name souledga): no game-list line needed
+  souledgeua   added        new          -> New Clones line 1248
+  souledgeja   added        a 0.78 set that worked (0.78 name souledgb): no game-list line needed
+  dunkmniajc   added        new          -> New Clones line 779
+  xevi3dga     added        new          -> New Clones line 1454
+  xevi3dgj     added        a 0.78 set that worked (0.78 name xevi3dg): no game-list line needed
+  danceyesu    added        new          -> New Clones line 698
+  danceyesj    added        a 0.78 set that worked (0.78 name danceyes): no game-list line needed
+  starswepj    added        a 0.78 set that worked (0.78 name starswep): no game-list line needed
+  pocketrc     added        new          -> New games line 356
+  ptblank2a    added        new          -> New Clones line 1092
+  ptblank2b    added        new          -> New Clones line 1091
+  ptblank2c    added        new          -> New Clones line 1093
+  ptblank2ua   added        new          -> New Clones line 1090
+  gunbarla     added        new          -> New Clones line 879
+  tekken3je1   added        a 0.78 set that worked (0.78 name tekken3): no game-list line needed
+  soulclbrab   added        new          -> New Clones line 1242
+  soulclbrac   added        fixed (0.78 soulclbr, preliminary) -> Games fixed line 1783
+  soulclbrub   added        new          -> New Clones line 1246
+  soulclbruc   added        new          -> New Clones line 1247
+  soulclbrja2  added        new          -> New Clones line 1243
+  soulclbrjb   added        new          -> New Clones line 1244
+  soulclbrjc   added        new          -> New Clones line 1245
+  ehrgeizua    added        a 0.78 set that worked (0.78 name ehrgeiz): no game-list line needed
+  ehrgeizja    added        new          -> New Clones line 789
+  fgtlayerja   added        new          -> New Clones line 802
+  pacapp2      added        new          -> New games line 335
+  pacappsp     added        new          -> New games line 336
+  tektagt      added        new          -> New games line 500
+  tektagtub    added        new          -> New Clones line 1350
+  tektagtuc1   added        fixed (0.78 tekkentt, preliminary) -> Games fixed line 1835
+  tektagtjc1   added        new          -> New Clones line 1349
+  mrdrillrja2  added        a 0.78 set that worked (0.78 name mrdrillr): no game-list line needed
+  kaiunqz      added        new          -> New games line 243
+  soulclbr     flag removed new          -> New games line 444
+  mdhorse      flag removed fixed (0.78 mdhorse, preliminary) -> Games fixed line 1587
+  pacapp       flag removed fixed (0.78 pacapp, preliminary) -> Games fixed line 1720
+fbd98827 2026-10-19 Merge pull request #2071 from zanac/raiden2
+  raiden2g     added        new          -> New Clones line 1175
+  raiden2gb    added        new          -> New Clones line 1176
+  raiden2hk    added        new          -> New Clones line 1180
+  raiden2j     added        new          -> New Clones line 1182
+  raiden2sw    added        new          -> New Clones line 1184
+  raiden2u     added        new          -> New Clones line 1185
+  raiden2f     added        new          -> New Clones line 1174
+  raiden2nl    added        new          -> New Clones line 1179
+  raiden2es    added        new          -> New Clones line 1183
+  raiden2i     added        new          -> New Clones line 1181
+  raiden2au    added        new          -> New Clones line 1166
+  raiden2e     added        new          -> New Clones line 1169
+  raiden2eub   added        new          -> New Clones line 1172
+  raiden2eua   added        new          -> New Clones line 1170
+  raiden2eg    added        new          -> New Clones line 1167
+  raiden2eup   added        new          -> New Clones line 1173
+  raiden2ea    added        new          -> New Clones line 1168
+  raiden2eu    added        new          -> New Clones line 1171
+  raiden2k     added        new          -> New Clones line 1177
+  raiden2dx    added        new          -> New Clones line 1178
+  raidendxg    added        new          -> New Clones line 1123
+  raidendxpt   added        new          -> New Clones line 1130
+  raidendxa1   added        new          -> New Clones line 1125
+  raidendxa2   added        new          -> New Clones line 1126
+  raidendxk    added        new          -> New Clones line 1129
+  raidendxu    added        new          -> New Clones line 1131
+  raidendxnl   added        new          -> New Clones line 1124
+  raidendxj    added        new          -> New Clones line 1127
+  raidendxja   added        new          -> New Clones line 1128
+  raidendxch   added        new          -> New Clones line 1122
+  zeroteam     added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteama    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteamb    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteamc    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteamd    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteame    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteams    added        still GAME_NOT_WORKING now -> no line (rule)
+  zeroteamsr   added        still GAME_NOT_WORKING now -> no line (rule)
+  r2dx_v33     added        new          -> New games line 386
+  r2dx_v33_r2  added        new          -> New Clones line 1186
+  nzeroteam    added        new          -> New Clones line 1057
+  nzeroteama   added        new          -> New Clones line 1059
+  nzeroteamb   added        new          -> New Clones line 1058
+  zerotm2k     added        new          -> New Clones line 1462
+  raidendx     flag removed new          -> New games line 382
+fdb7a574 2026-10-19 Backport PolyGame Master (PGM) (#2067)
+  ddp2101      added        new          -> New Clones line 743
+  ddp2100      added        new          -> New Clones line 742
+  ddp2hk       added        new          -> New Clones line 746
+  ddp2101hk    added        new          -> New Clones line 745
+  ddp2100hk    added        new          -> New Clones line 744
+  ddp2k        added        new          -> New Clones line 741
+  ddp2101k     added        new          -> New Clones line 740
+  ddp2100k     added        new          -> New Clones line 739
+  ddp2j        added        new          -> New Clones line 738
+  ddp2101j     added        new          -> New Clones line 737
+  ddp2100j     added        new          -> New Clones line 736
+  ddp2t        added        new          -> New Clones line 731
+  ddp2101t     added        new          -> New Clones line 730
+  ddp2100t     added        new          -> New Clones line 729
+  ddp2c        added        new          -> New Clones line 728
+  ddp2101c     added        new          -> New Clones line 727
+  ddp2100c     added        new          -> New Clones line 726
+  kov2         added        new          -> New games line 251
+  kov2106      added        new          -> New Clones line 954
+  kov2104      added        new          -> New Clones line 953
+  kov2103      added        new          -> New Clones line 952
+  kov21022     added        new          -> New Clones line 951
+  kov2102      added        new          -> New Clones line 950
+  kov2101      added        new          -> New Clones line 949
+  kov2100      added        new          -> New Clones line 948
+  kov2p        added        new          -> New games line 253
+  kov2p204     added        new          -> New Clones line 960
+  kov2p203     added        new          -> New Clones line 959
+  kov2p202     added        new          -> New Clones line 958
+  kov2p200     added        new          -> New Clones line 957
+  martmast     added        new          -> New games line 278
+  martmast104c added        new          -> New Clones line 1024
+  martmast103c added        new          -> New Clones line 1023
+  martmast102c added        new          -> New Clones line 1022
+  dw2001       added        new          -> New games line 87
+  dwpc         added        still GAME_NOT_WORKING now -> no line (rule)
+  dwpc101j     added        new          -> New Clones line 663
+  dmnfrnt      added        new          -> New games line 120
+  dmnfrnt103   added        new          -> New Clones line 714
+  dmnfrnt102   added        new          -> New Clones line 713
+  dmnfrntpcb   added        still GAME_NOT_WORKING now -> no line (rule)
+  theglad      added        new          -> New games line 509
+  theglad104   added        new          -> New Clones line 1356
+  theglad101   added        new          -> New Clones line 1355
+  theglad100   added        new          -> New Clones line 1354
+  thegladpcb   added        new          -> New Clones line 1386
+  thegladpcba  added        new          -> New Clones line 1385
+  svg          added        new          -> New games line 405
+  svghk        added        new          -> New Clones line 1215
+  svgtw        added        still GAME_NOT_WORKING now -> no line (rule)
+  svgpcb       added        new          -> New Clones line 1214
+  killbldp     added        new          -> New games line 512
+  happy6       added        new          -> New games line 218
+  happy6101    added        new          -> New Clones line 896
+  happy6100hk  added        new          -> New Clones line 897
+  happy6100cn  added        new          -> New Clones line 895
+  kovsh103     added        new          -> New Clones line 967
+  kovsh102     added        new          -> New Clones line 966
+  kovsh101     added        new          -> New Clones line 965
+  kovsh100     added        new          -> New Clones line 964
+  photoy2k104  added        fixed (0.78 photoy2k, preliminary) -> Games fixed line 1725
+  photoy2k103j added        new          -> New Clones line 1082
+  photoy2k102j added        new          -> New Clones line 1081
+  ddp2         flag removed new          -> New games line 135
+  kovsh        flag removed fixed (0.78 kovsh, preliminary) -> Games fixed line 1675
+521a327d 2026-10-15 Add spf2xpri (Super Puzzle Fighter 2 X', hack) (#2062)
+  spf2xpri     added        new          -> New Hacks line 1507
+b12d6012 2026-10-13 Merge pull request #2058 from zanac/mp_addams
+  mp_addams    added        new          -> New Hacks line 1509
+fd01c495 2026-10-13 Merge pull request #2055 from zanac/master
+  mp_gslam     added        new          -> New games line 197
+  mp_gunhe     added        new          -> New games line 202
+  mp_mazin     added        new          -> New games line 285
+
+SUMMARY {'ok': 929, 'notworking': 31, 'worked': 36, 'gone': 3}
