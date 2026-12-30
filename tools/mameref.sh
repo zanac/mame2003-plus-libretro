@@ -5,6 +5,7 @@ G=$1; F=$2; S=$3; P=$4
 R=${ROMDIR:-/home/claude/roms/sc}; O=/home/claude/work/ref/$G${TAG:+.$TAG}
 rm -rf $O /tmp/mnv/$G; mkdir -p $O /tmp/mnv/$G
 cd /home/claude/work/mame
+rm -rf /tmp/mnv/$G
 SHOTS="$S" PRESSES="$P" FRAMES=$F timeout 1800 /usr/games/mame $G -rompath $R -nvram_directory /tmp/mnv/$G -cfg_directory /tmp/mnv/$G/cfg \
   -snapshot_directory $O -snapname "%g/%i" -snapview native -autoboot_script /home/claude/work/tools/snap.lua \
   -nothrottle -video none -sound none -samplerate 48000 -wavwrite $O/audio.wav -skip_gameinfo -nomouse $MEXTRA > $O/log.txt 2>&1
