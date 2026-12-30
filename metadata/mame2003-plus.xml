@@ -123410,6 +123410,47 @@
 		<input players="2" control="joy8way" buttons="3" coins="2" service="yes"/>
 		<driver status="good" color="good" sound="good" graphic="good" palettesize="32768"/>
 	</game>
+	<game name="paccarn" sourcefile="cave.c">
+		<description>Pac-Carnival</description>
+		<year>1996</year>
+		<manufacturer>Namco</manufacturer>
+		<rom name="pl1-mpr0b.u41" size="524288" crc="ef6b08ea" sha1="61fe4db433a154233c4e1efd248ad51ba1d265d0" region="cpu1" offset="0"/>
+		<rom name="pl1-obj0.u52" size="524288" crc="1dd7c292" sha1="e78d4be35c24616a1954910039e381869246a246" region="gfx1" offset="0"/>
+		<rom name="pl1-obj1.u53" size="524288" crc="7b9935d0" sha1="ef05230689124d0999ba9e472968e04d6e75c405" region="gfx1" offset="1"/>
+		<rom name="pl1-cha0.u60" size="262144" crc="7977662e" sha1="5aaa69ffaa62b20196a7b638232716b7c6391490" region="gfx2" dispose="yes" offset="0"/>
+		<rom name="pl1-cha1.u61" size="262144" crc="2150eafa" sha1="e744a0861ee8a76c2bb24f681df38966df5dc9f0" region="gfx2" dispose="yes" offset="1"/>
+		<rom name="pl1-voi0.u27" size="262144" crc="e22b87e3" sha1="83a6952fb0f695bb74cc5a3a1e24a916b6de9c8e" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="14000000"/>
+		<chip type="audio" name="MSM6295" clock="7992"/>
+		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="57.550644"/>
+		<sound channels="1"/>
+		<input players="1" buttons="5" coins="2"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Self Test">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="good" graphic="good" palettesize="32768"/>
+	</game>
+	<game name="korokoro" sourcefile="cave.c">
+		<description>Koro Koro Quest (Japan)</description>
+		<year>1999</year>
+		<manufacturer>Takumi</manufacturer>
+		<rom name="mp-001_ver07.u0130" size="524288" crc="86c7241f" sha1="c9f0ab63c4fe36df1300445e9bb0d5c6a1bb733f" region="cpu1" offset="0"/>
+		<rom name="mp-001_ver01.u1066" size="1048576" crc="c5c6af7e" sha1="13ac26fd703672a01d629be4e5efe9fb8720a4fb" region="gfx1" offset="0"/>
+		<rom name="mp-001_ver01.u1051" size="524288" crc="fe5e28e8" sha1="44da1a7d813b149f9bae351bbcbd0bc2d4c70e10" region="gfx1" offset="100000"/>
+		<rom name="mp-001_ver01.u1060" size="1048576" crc="ec9cf9d8" sha1="32fa7120e30c14e484de3b3a9c93efe3654d43c8" region="gfx2" dispose="yes" offset="0"/>
+		<rom name="mp-001_ver01.u1186" size="1048576" crc="d16e7c5d" sha1="1f825ace3ed2e23c8d3212320c4645d3d52214c7" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="audio" name="YMZ280B" clock="16934400"/>
+		<video screen="raster" orientation="horizontal" width="318" height="239" aspectx="4" aspecty="3" refresh="57.550644"/>
+		<sound channels="2"/>
+		<input players="1" buttons="2" coins="3"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<driver status="good" color="good" sound="good" graphic="good" palettesize="16384"/>
+	</game>
 	<game name="uopoko" sourcefile="cave.c">
 		<description>Uo Poko (Japan)</description>
 		<year>1998</year>
@@ -382003,16 +382044,16 @@
 		</dipswitch>
 		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
 	</game>
-	<game name="dragwld2" sourcefile="pgm.c" romof="pgm">
-		<description>Zhong Guo Long II (ver. 100C, China)</description>
+	<game name="drgw2" sourcefile="pgm.c" romof="pgm">
+		<description>Dragon World II (ver. 110X, Export)</description>
 		<year>1997</year>
 		<manufacturer>IGS</manufacturer>
-		<rom name="pgm_p01s.rom" merge="pgm_p01s.rom" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
-		<rom name="v-100c.u2" size="524288" crc="67467981" sha1="58af01a3871b6179fe42ff471cc39a2161940043" region="cpu1" offset="100000"/>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.rom" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v-110x.u2" size="524288" crc="1978106b" sha1="af8a13d7783b755a58762c98bdc32cab845b2251" region="cpu1" offset="100000"/>
 		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
-		<rom name="pgmt0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
-		<rom name="pgma0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
-		<rom name="pgmb0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
 		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
 		<chip type="cpu" name="68000" clock="20000000"/>
 		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
@@ -382056,6 +382097,276 @@
 			<dipvalue name="China"/>
 		</dipswitch>
 		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
+	</game>
+	<game name="drgw2100x" sourcefile="pgm.c" cloneof="drgw2" romof="drgw2">
+		<description>Dragon World II (ver. 100X, Export)</description>
+		<year>1997</year>
+		<manufacturer>IGS</manufacturer>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.u20" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v-100x.u2" size="524288" crc="5e71851d" sha1="62052469f69daec88efd26652c1b893d6f981912" region="cpu1" offset="100000"/>
+		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="pgm_t0200.u7" merge="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" merge="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" merge="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="20000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
+		<chip type="audio" name="ICS2115"/>
+		<video screen="raster" orientation="horizontal" width="448" height="224" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<sound channels="1"/>
+		<input players="4" control="joy8way" buttons="4" coins="4"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Music">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Voice">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Stop">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Region">
+			<dipvalue name="World" default="yes"/>
+			<dipvalue name="Korea"/>
+			<dipvalue name="China"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
+	</game>
+	<game name="drgw2100j" sourcefile="pgm.c" cloneof="drgw2" romof="drgw2">
+		<description>Chuugokuryuu II (ver. 100J, Japan)</description>
+		<year>1997</year>
+		<manufacturer>IGS (Alta license)</manufacturer>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.u20" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v100j.u2" size="524288" crc="f8f8393e" sha1="ef0db668b4e4f661d4c1e95d57afe881bcdf13cc" region="cpu1" offset="100000"/>
+		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="pgm_t0200.u7" merge="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" merge="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" merge="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="20000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
+		<chip type="audio" name="ICS2115"/>
+		<video screen="raster" orientation="horizontal" width="448" height="224" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<sound channels="1"/>
+		<input players="4" control="joy8way" buttons="4" coins="4"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Music">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Voice">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Stop">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Region">
+			<dipvalue name="World" default="yes"/>
+			<dipvalue name="Korea"/>
+			<dipvalue name="China"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
+	</game>
+	<game name="drgw2101c" sourcefile="pgm.c" cloneof="drgw2" romof="drgw2">
+		<description>Zhongguo Long II (ver. 101C, China)</description>
+		<year>1997</year>
+		<manufacturer>IGS</manufacturer>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.u20" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v-101c.u2" size="524288" crc="b0c592fa" sha1="87ccfdb940303ebcf42cb2952aecae97648c1e0d" region="cpu1" offset="100000"/>
+		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="pgm_t0200.u7" merge="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" merge="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" merge="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="20000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
+		<chip type="audio" name="ICS2115"/>
+		<video screen="raster" orientation="horizontal" width="448" height="224" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<sound channels="1"/>
+		<input players="4" control="joy8way" buttons="4" coins="4"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Music">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Voice">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Stop">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Region">
+			<dipvalue name="World" default="yes"/>
+			<dipvalue name="Korea"/>
+			<dipvalue name="China"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
+	</game>
+	<game name="drgw2100c" sourcefile="pgm.c" cloneof="drgw2" romof="drgw2">
+		<description>Zhongguo Long II (ver. 100C, China)</description>
+		<year>1997</year>
+		<manufacturer>IGS</manufacturer>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.u20" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v-100c.u2" size="524288" crc="67467981" sha1="58af01a3871b6179fe42ff471cc39a2161940043" region="cpu1" offset="100000"/>
+		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="pgm_t0200.u7" merge="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" merge="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" merge="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="20000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
+		<chip type="audio" name="ICS2115"/>
+		<video screen="raster" orientation="horizontal" width="448" height="224" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<sound channels="1"/>
+		<input players="4" control="joy8way" buttons="4" coins="4"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Music">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Voice">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Stop">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Region">
+			<dipvalue name="World" default="yes"/>
+			<dipvalue name="Korea"/>
+			<dipvalue name="China"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
+	</game>
+	<game name="drgw2100hk" sourcefile="pgm.c" cloneof="drgw2" romof="drgw2">
+		<description>Dungfong Zi Zyu II (ver. 100H, Hong Kong)</description>
+		<year>1997</year>
+		<manufacturer>IGS</manufacturer>
+		<rom name="pgm_p01s.u20" merge="pgm_p01s.u20" size="131072" crc="e42b166e" sha1="2a9df9ec746b14b74fae48b1a438da14973702ea" region="cpu1" offset="0"/>
+		<rom name="dragon_ii_v-100-h.u2" size="524288" crc="c6e2e6ec" sha1="84145dfb26857ea20efb233363f175bc9bb25b0c" region="cpu1" offset="100000"/>
+		<rom name="pgm_t01s.rom" merge="pgm_t01s.rom" size="2097152" crc="1a7123a0" sha1="cc567f577bfbf45427b54d6695b11b74f2578af3" region="gfx1" dispose="yes" offset="0"/>
+		<rom name="pgm_t0200.u7" merge="pgm_t0200.u7" size="4194304" crc="b0f6534d" sha1="174cacd81169a0e0d14790ac06d03caed737e05d" region="gfx1" dispose="yes" offset="400000"/>
+		<rom name="pgm_a0200.u5" merge="pgm_a0200.u5" size="4194304" crc="13b95069" sha1="4888b06002afb18eab81c010e9362629045767af" region="gfx3" dispose="yes" offset="0"/>
+		<rom name="pgm_b0200.u9" merge="pgm_b0200.u9" size="4194304" crc="932d0f13" sha1="4b8e008f9c617cb2b95effeb81abc065b30e5c86" region="gfx4" offset="0"/>
+		<rom name="pgm_m01s.rom" merge="pgm_m01s.rom" size="2097152" crc="45ae7159" sha1="d3ed3ff3464557fd0df6b069b2e431528b0ebfa8" region="sound1" offset="0"/>
+		<chip type="cpu" name="68000" clock="20000000"/>
+		<chip type="cpu" soundonly="yes" name="Z80" clock="8468000"/>
+		<chip type="audio" name="ICS2115"/>
+		<video screen="raster" orientation="horizontal" width="448" height="224" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<sound channels="1"/>
+		<input players="4" control="joy8way" buttons="4" coins="4"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Music">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Voice">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Stop">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Unused">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Region">
+			<dipvalue name="World" default="yes"/>
+			<dipvalue name="Korea"/>
+			<dipvalue name="China"/>
+		</dipswitch>
+		<driver status="preliminary" color="good" sound="imperfect" graphic="good" palettesize="2560"/>
 	</game>
 	<game name="killbld" sourcefile="pgm.c" romof="pgm">
 		<description>The Killing Blade (ver. 109, Chinese Board)</description>

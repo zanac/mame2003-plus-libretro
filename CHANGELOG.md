@@ -100,6 +100,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Doki Doki Penguin Land
 * Double Wings
 * Dragon Bowl
+* Dragon World II (ver. 110X, Export)
 * Dream World
 * Dunk shot all sets
 * Dyna Gear
@@ -179,6 +180,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Knights Chance (NeoGeo)
 * Knights of Valour 2 New Legend (All Sets)
 * Knights of Valour 3 (All Sets)
+* Koro Koro Quest (Japan)
 * Last Hope
 * Led Storm Rally 2011
 * Legend of Heroes
@@ -232,6 +234,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Oriental Legend Special - Xi You Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)
 * Osman
 * Oozumou - The Grand Sumo (Deco Cassette)
+* Pac-Carnival
 * Pack'n Bang Bang
 * Pang Pang
 * Parallel Turn
@@ -397,8 +400,10 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 
 * Bestri (Korea, set 2) - Romset `bestria`
 * Bonze Adventure (World), (World, prototype, newer) and (World, prototype, older), Jigoku Meguri (Japan) - Romsets `bonzeadvo`, `bonzeadvp`, `bonzeadvp2`, `jigkmgria`; the US set is now `bonzeadvu`, as in current MAME
+* Chuugokuryuu II (ver. 100J, Japan)
 * Cookie & Bibi (set 2) - Romset `cookbiba`
 * Cool Minigame Collection (Italy)
+* Dragon World II (ver. 100X, Export)
 * Fortress 2 Blue Arcade (Korea) (ver 1.00 / pcb ver 3.05)
 * Gongtit Jiucoi Iron Fortress (Hong Kong)
 * Hidden Catch (World) / Tul Lin Gu Lim Chat Ki '98 (Korea) (pcb ver 3.02)
@@ -507,6 +512,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * X-men (6 Players ver UCB)
 * X2222 (5-level prototype)
 * Yosaku To Donbei (set 2)
+* Zhongguo Long II (ver. 101C, China)
 
 
 ## New Hacks
@@ -1423,3 +1429,5 @@ Space Zap, Robby Roto and Wizard Of Wor also Professor Pacman is now playable [a
 * Updated the Pit and Run machine to current MAME: the main Z80 at 3.072 MHz, the 60.606 Hz refresh with its VBLANK, the M68705 MCU at 768 kHz and its Z80 handshake; Jump Kun has no MCU, as in current MAME [MAMEDev, grant2258, claude]
 * Ported the Penguin Adventure driver across from AdvanceMAME [arcadez, grant2258]
 * Ported the coolpool driver across from my xbox project 9 Ball Shootout and Cool Pool now playable [arcadez, grant2258]
+* Added Koro Koro Quest and Pac-Carnival to the cave driver from current MAME: the IRQ level is now set per game (Koro Koro Quest uses level 2), hopper, Namco medal hardware with its EEPROM (sequential reads and busy time), battery backed RAM and watchdog [MAMEDev, vanni and claude]
+* Added Dragon World II with the IGS025 protection simulation of MAME 0.264 (the Hong Kong set `drgw2100hk` is not working, as in MAME 0.264); the 0.78 set `dragwld2` (ver. 100C, China) is now its clone `drgw2100c`, as in current MAME [MAMEDev, vanni and claude]

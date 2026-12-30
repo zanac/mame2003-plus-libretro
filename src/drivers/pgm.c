@@ -229,6 +229,7 @@ Notes:
 
 static MACHINE_INIT( killbld );
 static MACHINE_INIT( olds );
+static MACHINE_INIT( drgw2 );
 data16_t *pgm_mainram, *pgm_bg_videoram, *pgm_tx_videoram, *pgm_videoregs, *pgm_rowscrollram;
 static data8_t *z80_mainram;
 WRITE16_HANDLER( pgm_tx_videoram_w );
@@ -271,7 +272,6 @@ READ16_HANDLER (sango_protram_r);
 READ16_HANDLER (ASIC28_r16);
 WRITE16_HANDLER (ASIC28_w16);
 
-READ16_HANDLER (dw2_d80000_r );
 
 
 READ16_HANDLER ( pgm_mirror_r )
@@ -1352,6 +1352,12 @@ static MACHINE_DRIVER_START( pgm )
 	MDRV_VIDEO_UPDATE(pgm)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START( drgw2 )
+	MDRV_IMPORT_FROM(pgm)
+	MDRV_MACHINE_INIT(drgw2)
+MACHINE_DRIVER_END
+
+
 static MACHINE_DRIVER_START( cavepgm )
 
 	/* basic machine hardware */
@@ -1523,37 +1529,209 @@ static DRIVER_INIT( orlegend )
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xC0400e, 0xC0400f, 0, 0, pgm_asic3_w);
 }
 
-static DRIVER_INIT( dragwld2 )
+/***************************************************************************
+	Dragon World II: IGS025 (state machine used for the security checks) + IGS012
+	Simulation from MAME 0.264 (pgmprot_igs025_igs012.cpp, igs025.cpp)
+***************************************************************************/
+
+/* All tables all xored by 'warning' information at $1354ee (drgw2) */
+static const UINT8 drgw2_source_data[0x08][0xec] =
+{
+	{ 0, }, /* Region 0, not used */
+	{   /* Region 1, $13A886 */
+		0x67, 0x51, 0xF3, 0x19, 0xA0, 0x11, 0xB1, 0x11, 0xB0, 0xEE, 0xE3, 0xF6, 0xBE, 0x81, 0x35, 0xE3,
+		0xFB, 0xE6, 0xEF, 0xDF, 0x61, 0x01, 0xFA, 0x22, 0x5D, 0x43, 0x01, 0xA5, 0x3B, 0x17, 0xD4, 0x74,
+		0xF0, 0xF4, 0xF3, 0x43, 0xB5, 0x19, 0x04, 0xD5, 0x84, 0xCE, 0x87, 0xFE, 0x35, 0x3E, 0xC4, 0x3C,
+		0xC7, 0x85, 0x2A, 0x33, 0x00, 0x86, 0xD0, 0x4D, 0x65, 0x4B, 0xF9, 0xE9, 0xC0, 0xBA, 0xAA, 0x77,
+		0x9E, 0x66, 0xF6, 0x0F, 0x4F, 0x3A, 0xB6, 0xF1, 0x64, 0x9A, 0xE9, 0x25, 0x1A, 0x5F, 0x22, 0xA3,
+		0xA2, 0xBF, 0x4B, 0x77, 0x3F, 0x34, 0xC9, 0x6E, 0xDB, 0x12, 0x5C, 0x33, 0xA5, 0x8B, 0x6C, 0xB1,
+		0x74, 0xC8, 0x40, 0x4E, 0x2F, 0xE7, 0x46, 0xAE, 0x99, 0xFC, 0xB0, 0x55, 0x54, 0xDF, 0xA7, 0xA1,
+		0x0F, 0x5E, 0x49, 0xCF, 0x56, 0x3C, 0x90, 0x2B, 0xAC, 0x65, 0x6E, 0xDB, 0x58, 0x3E, 0xC9, 0x00,
+		0xAE, 0x53, 0x4D, 0x92, 0xFA, 0x40, 0xB2, 0x6B, 0x65, 0x4B, 0x90, 0x8A, 0x0C, 0xE2, 0xA5, 0x9A,
+		0xD0, 0x20, 0x29, 0x55, 0xA4, 0x44, 0xAC, 0x51, 0x87, 0x54, 0x53, 0x34, 0x24, 0x4B, 0x81, 0x67,
+		0x34, 0x4C, 0x5F, 0x31, 0x4E, 0xF2, 0xF1, 0x19, 0x18, 0x1C, 0x34, 0x38, 0xE1, 0x81, 0x17, 0xCF,
+		0x24, 0xB9, 0x9A, 0xCB, 0x34, 0x51, 0x50, 0x59, 0x44, 0xB1, 0x0B, 0x50, 0x95, 0x6C, 0x48, 0x7E,
+		0x14, 0xA4, 0xC6, 0xD9, 0xD3, 0xA5, 0xD6, 0xD0, 0xC5, 0x97, 0xF0, 0x45, 0xD0, 0x98, 0x51, 0x91,
+		0x9F, 0xA3, 0x43, 0x51, 0x05, 0x90, 0xEE, 0xCA, 0x7E, 0x5F, 0x72, 0x53, 0xB1, 0xD3, 0xAF, 0x36,
+		0x08, 0x75, 0xB0, 0x9B, 0xE0, 0x0D, 0x43, 0x88, 0xAA, 0x27, 0x44, 0x11
+	},
+	{ 0, }, /* Region 2, not used */
+	{ 0, }, /* Region 3, not used */
+	{ 0, }, /* Region 4, not used */
+	{   /* Region 5, $13ab42 (drgw2c) */
+		0x7F, 0x41, 0xF3, 0x39, 0xA0, 0x11, 0xA1, 0x11, 0xB0, 0xA2, 0x4C, 0x23, 0x13, 0xE9, 0x25, 0x3D,
+		0x0F, 0x72, 0x3A, 0x9D, 0xB5, 0x96, 0xD1, 0xDA, 0x07, 0x29, 0x41, 0x9A, 0xAD, 0x70, 0xBA, 0x46,
+		0x63, 0x2B, 0x7F, 0x3D, 0xBE, 0x40, 0xAD, 0xD4, 0x4C, 0x73, 0x27, 0x58, 0xA7, 0x65, 0xDC, 0xD6,
+		0xFD, 0xDE, 0xB5, 0x6E, 0xD6, 0x6C, 0x75, 0x1A, 0x32, 0x45, 0xD5, 0xE3, 0x6A, 0x14, 0x6D, 0x80,
+		0x84, 0x15, 0xAF, 0xCC, 0x7B, 0x61, 0x51, 0x82, 0x40, 0x53, 0x7F, 0x38, 0xA0, 0xD6, 0x8F, 0x61,
+		0x79, 0x19, 0xE5, 0x99, 0x84, 0xD8, 0x78, 0x27, 0x3F, 0x16, 0x97, 0x78, 0x4F, 0x7B, 0x0C, 0xA6,
+		0x37, 0xDB, 0xC6, 0x0C, 0x24, 0xB4, 0xC7, 0x94, 0x9D, 0x92, 0xD2, 0x3B, 0xD5, 0x11, 0x6F, 0x0A,
+		0xDB, 0x76, 0x66, 0xE7, 0xCD, 0x18, 0x2B, 0x66, 0xD8, 0x41, 0x40, 0x58, 0xA2, 0x01, 0x1E, 0x6D,
+		0x44, 0x75, 0xE7, 0x19, 0x4F, 0xB2, 0xE8, 0xC4, 0x96, 0x77, 0x62, 0x02, 0xC9, 0xDC, 0x59, 0xF3,
+		0x43, 0x8D, 0xC8, 0xFE, 0x9E, 0x2A, 0xBA, 0x32, 0x3B, 0x62, 0xE3, 0x92, 0x6E, 0xC2, 0x08, 0x4D,
+		0x51, 0xCD, 0xF9, 0x3A, 0x3E, 0xC9, 0x50, 0x27, 0x21, 0x25, 0x97, 0xD7, 0x0E, 0xF8, 0x39, 0x38,
+		0xF5, 0x86, 0x94, 0x93, 0xBF, 0xEB, 0x18, 0xA8, 0xFC, 0x24, 0xF5, 0xF9, 0x99, 0x20, 0x3D, 0xCD,
+		0x2C, 0x94, 0x25, 0x79, 0x28, 0x77, 0x8F, 0x2F, 0x10, 0x69, 0x86, 0x30, 0x43, 0x01, 0xD7, 0x9A,
+		0x17, 0xE3, 0x47, 0x37, 0xBD, 0x62, 0x75, 0x42, 0x78, 0xF4, 0x2B, 0x57, 0x4C, 0x0A, 0xDB, 0x53,
+		0x4D, 0xA1, 0x0A, 0xD6, 0x3A, 0x16, 0x15, 0xAA, 0x2C, 0x6C, 0x39, 0x42
+	},
+	{   /* Region 6, $13ab42 (drgw2), $13ab2e (dw2v100x) */
+		0x12, 0x09, 0xF3, 0x29, 0xA0, 0x11, 0xA0, 0x11, 0xB0, 0xD5, 0x66, 0xA1, 0x28, 0x4A, 0x21, 0xC0,
+		0xD3, 0x9B, 0x86, 0x80, 0x57, 0x6F, 0x41, 0xC2, 0xE4, 0x2F, 0x0B, 0x91, 0xBD, 0x3A, 0x7A, 0xBA,
+		0x00, 0xE5, 0x35, 0x02, 0x74, 0x7D, 0x8B, 0x21, 0x57, 0x10, 0x0F, 0xAE, 0x44, 0xBB, 0xE2, 0x37,
+		0x18, 0x7B, 0x52, 0x3D, 0x8C, 0x59, 0x9E, 0x20, 0x1F, 0x0A, 0xCC, 0x1C, 0x8E, 0x6A, 0xD7, 0x95,
+		0x2B, 0x34, 0xB0, 0x82, 0x6D, 0xFD, 0x25, 0x33, 0xAA, 0x3B, 0x2B, 0x70, 0x15, 0x87, 0x31, 0x5D,
+		0xBB, 0x29, 0x19, 0x95, 0xD5, 0x8E, 0x24, 0x28, 0x5E, 0xD0, 0x20, 0x83, 0x46, 0x4A, 0x21, 0x70,
+		0x5B, 0xCD, 0xAE, 0x7B, 0x61, 0xA1, 0xFA, 0xF4, 0x2B, 0x84, 0x15, 0x6E, 0x36, 0x5D, 0x1B, 0x24,
+		0x0F, 0x09, 0x3A, 0x61, 0x38, 0x0F, 0x18, 0x35, 0x11, 0x38, 0xB4, 0xBD, 0xEE, 0xF7, 0xEC, 0x0F,
+		0x1D, 0xB7, 0x48, 0x01, 0xAA, 0x09, 0x8F, 0x61, 0xB5, 0x0F, 0x1D, 0x26, 0x39, 0x2E, 0x8C, 0xD6,
+		0x26, 0x5C, 0x3D, 0x23, 0x63, 0xE9, 0x6B, 0x97, 0xB4, 0x9F, 0x7B, 0xB6, 0xBA, 0xA0, 0x7C, 0xC6,
+		0x25, 0xA1, 0x73, 0x36, 0x67, 0x7F, 0x74, 0x1E, 0x1D, 0xDA, 0x70, 0xBF, 0xA5, 0x63, 0x35, 0x39,
+		0x24, 0x8C, 0x9F, 0x85, 0x16, 0xD8, 0x50, 0x95, 0x71, 0xC0, 0xF6, 0x1E, 0x6D, 0x80, 0xED, 0x15,
+		0xEB, 0x63, 0xE9, 0x1B, 0xF6, 0x78, 0x31, 0xC6, 0x5C, 0xDD, 0x19, 0xBD, 0xDF, 0xA7, 0xEC, 0x50,
+		0x22, 0xAD, 0xBB, 0xF6, 0xEB, 0xD6, 0xA3, 0x20, 0xC9, 0xE6, 0x9F, 0xCB, 0xF2, 0x97, 0xB9, 0x54,
+		0x12, 0x66, 0xA6, 0xBE, 0x4A, 0x12, 0x43, 0xEC, 0x00, 0xEA, 0x49, 0x02
+	},
+	{ 0, }  /* Region 7, not used */
+};
+
+static UINT16 drgw2_prot_hold;
+static UINT16 drgw2_prot_hilo;
+static UINT16 drgw2_prot_hilo_select;
+static UINT16 drgw2_cmd;
+static UINT16 drgw2_ptr;
+static UINT32 drgw2_game_id;
+static int    drgw2_region;
+
+static void drgw2_protection_calculate_hold(int y, int z)
+{
+	UINT16 old = drgw2_prot_hold;
+
+	drgw2_prot_hold = ((old << 1) | (old >> 15));
+
+	drgw2_prot_hold ^= 0x2bad;
+	drgw2_prot_hold ^= (z >> y) & 1;
+	drgw2_prot_hold ^= ((old >> 7) & 1) << 0;
+	drgw2_prot_hold ^= ((~old >> 13) & 1) << 4;
+	drgw2_prot_hold ^= ((old >> 3) & 1) << 11;
+
+	drgw2_prot_hold ^= (drgw2_prot_hilo & ~0x0408) << 1;
+}
+
+static void drgw2_protection_calculate_hilo(void)
+{
+	UINT8 source;
+
+	drgw2_prot_hilo_select++;
+
+	if (drgw2_prot_hilo_select > 0xeb)
+		drgw2_prot_hilo_select = 0;
+
+	source = drgw2_source_data[drgw2_region][drgw2_prot_hilo_select];
+
+	if (drgw2_prot_hilo_select & 1)
+		drgw2_prot_hilo = (drgw2_prot_hilo & 0x00ff) | (source << 8);
+	else
+		drgw2_prot_hilo = (drgw2_prot_hilo & 0xff00) | (source << 0);
+}
+
+static WRITE16_HANDLER( drgw2_d80000_protection_w )
+{
+	if (offset == 0)
+	{
+		drgw2_cmd = data;
+		return;
+	}
+
+	if (drgw2_cmd >= 0x20 && drgw2_cmd <= 0x27)
+	{
+		drgw2_ptr++;
+		drgw2_protection_calculate_hold(drgw2_cmd & 0x0f, data & 0xff);
+	}
+}
+
+static READ16_HANDLER( drgw2_d80000_protection_r )
+{
+	if (offset)
+	{
+		switch (drgw2_cmd)
+		{
+			case 0x00:	/* BITSWAP8((swap + 1) & 0x7f): the swap register is never written here */
+				return BITSWAP8(1, 0, 1, 2, 3, 4, 5, 6, 7);
+
+			case 0x01:	/* reg & 0x7f */
+			case 0x03:
+				return 0;
+
+			case 0x02:	/* bs | 0x80 */
+				return 0x80;
+
+			case 0x05:
+				switch (drgw2_ptr)
+				{
+					case 1:	return 0x3f00 | ((drgw2_game_id >>  0) & 0xff);
+					case 2:	return 0x3f00 | ((drgw2_game_id >>  8) & 0xff);
+					case 3:	return 0x3f00 | ((drgw2_game_id >> 16) & 0xff);
+					case 4:	return 0x3f00 | ((drgw2_game_id >> 24) & 0xff);
+					default:	/* >= 5 */
+						return 0x3f00 | BITSWAP8(drgw2_prot_hold, 5, 2, 9, 7, 10, 13, 12, 15);
+				}
+
+			case 0x40:
+				drgw2_protection_calculate_hilo();
+				return 0;	/* read and then discarded */
+		}
+	}
+
+	return 0;
+}
+
+static MACHINE_INIT( drgw2 )
+{
+	machine_init_pgm();
+
+	drgw2_prot_hold = 0;
+	drgw2_prot_hilo = 0;
+	drgw2_prot_hilo_select = 0;
+	drgw2_cmd = 0;
+	drgw2_ptr = 0;
+}
+
+static void drgw2_common_init(int region, offs_t patch1, offs_t patch2, offs_t patch3)
 {
 	data16_t *mem16 = (data16_t *)memory_region(REGION_CPU1);
 
 	pgm_basic_init();
+	pgm_dw2_decrypt();
 
- 	pgm_dw2_decrypt();
+	memory_install_read16_handler (0, ADDRESS_SPACE_PROGRAM, 0xd80000, 0xd80003, 0, 0, drgw2_d80000_protection_r);
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd80000, 0xd80003, 0, 0, drgw2_d80000_protection_w);
 
-/* this seems to be some strange protection, its not right yet ..
+	/* written, but never read back (IGS012) */
+	memory_install_read16_handler (0, ADDRESS_SPACE_PROGRAM, 0xd00000, 0xd00fff, 0, 0, MRA16_NOP);
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd00000, 0xd00fff, 0, 0, MWA16_NOP);
 
-<ElSemi> patch the jmp (a0) to jmp(a3) (otherwise they jump to illegal code)
-<ElSemi> there are 3 (consecutive functions)
-<ElSemi> 303bc
-<ElSemi> 30462
-<ElSemi> 304f2
+	drgw2_region = region;
+	drgw2_game_id = region | (region << 8) | (region << 16) | (region << 24);
 
-*/
-	mem16[0x1303bc/2]=0x4e93;
-	mem16[0x130462/2]=0x4e93;
-	mem16[0x1304F2/2]=0x4e93;
+	/* the protection is incomplete: the jmp (a0) of three consecutive functions is patched to jmp (a3), as in MAME 0.264 */
+	mem16[patch1 / 2] = 0x4e93;
+	mem16[patch2 / 2] = 0x4e93;
+	mem16[patch3 / 2] = 0x4e93;
 
-/*
-
-<ElSemi> Here is how to "bypass" the dw2 hang protection, it fixes the mode
-select and after failing in the 2nd stage (probably there are other checks
-out there).
-
-*/
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd80000, 0xd80003, 0, 0, dw2_d80000_r);
-
+	state_save_register_UINT16("drgw2", 0, "prot_hold", &drgw2_prot_hold, 1);
+	state_save_register_UINT16("drgw2", 0, "prot_hilo", &drgw2_prot_hilo, 1);
+	state_save_register_UINT16("drgw2", 0, "prot_hilo_select", &drgw2_prot_hilo_select, 1);
+	state_save_register_UINT16("drgw2", 0, "cmd", &drgw2_cmd, 1);
+	state_save_register_UINT16("drgw2", 0, "ptr", &drgw2_ptr, 1);
 }
+
+static DRIVER_INIT( drgw2 )      { drgw2_common_init(0x06, 0x131098, 0x13113e, 0x1311ce); }
+static DRIVER_INIT( dw2v100x )   { drgw2_common_init(0x06, 0x131084, 0x13112a, 0x1311ba); }
+static DRIVER_INIT( drgw2c )     { drgw2_common_init(0x05, 0x1303bc, 0x130462, 0x1304f2); }
+static DRIVER_INIT( drgw2c101 )  { drgw2_common_init(0x05, 0x1306e4, 0x13078a, 0x13081a); }
+static DRIVER_INIT( drgw2j )     { drgw2_common_init(0x01, 0x1302c0, 0x130366, 0x1303f6); }
+static DRIVER_INIT( drgw2hk )    { drgw2_common_init(0x01, 0x12f520, 0x12f5c6, 0x12f656); }
 
 static DRIVER_INIT( kov )
 {
@@ -4444,30 +4622,6 @@ ROM_START( olds103t )
 	ROM_LOAD( "m0500.rom",    0x400000, 0x200000, CRC(37928cdd) SHA1(e80498cabc2a6a54d4f3ebcb097d4b3fad96fe55) )
 ROM_END
 
-ROM_START( dragwld2 )
-	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code  */
-	ROM_LOAD16_WORD_SWAP( "pgm_p01s.rom", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) )/* (BIOS)*/
-	ROM_LOAD16_WORD_SWAP( "v-100c.u2",    0x100000, 0x080000, CRC(67467981) SHA1(58af01a3871b6179fe42ff471cc39a2161940043) )
-
-	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
-
-	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS)*/
-	ROM_LOAD( "pgmt0200.u7",    0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
-
-	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
-	/* 32x32 Tile Data is put here for easier Decoding */
-
-	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgma0200.u5",    0x0000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
-
-	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
-	ROM_LOAD( "pgmb0200.u9",    0x0000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
-
-	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS)*/
-ROM_END
-
 ROM_START( kov )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_WORD_SWAP( "pgm_p01s.rom", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) )  /* (BIOS)*/
@@ -5542,6 +5696,108 @@ ROM_START( martmast102c )
 	ROM_LOAD( "pgm_m1001.u7", 0xc00000, 0x400000, CRC(662d2d48) SHA1(2fcc3099d9c04456cae3b13035fb28eaf709e7d8)  )
 ROM_END
 
+ROM_START( drgw2 )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v-110x.u2", 0x100000, 0x080000, CRC(1978106b) SHA1(af8a13d7783b755a58762c98bdc32cab845b2251) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
+ROM_START( drgw2100x )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v-100x.u2", 0x100000, 0x080000, CRC(5e71851d) SHA1(62052469f69daec88efd26652c1b893d6f981912) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
+ROM_START( drgw2101c )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v-101c.u2", 0x100000, 0x080000, CRC(b0c592fa) SHA1(87ccfdb940303ebcf42cb2952aecae97648c1e0d) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
+ROM_START( drgw2100c )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v-100c.u2", 0x100000, 0x080000, CRC(67467981) SHA1(58af01a3871b6179fe42ff471cc39a2161940043) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
+ROM_START( drgw2100j )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v100j.u2", 0x100000, 0x080000, CRC(f8f8393e) SHA1(ef0db668b4e4f661d4c1e95d57afe881bcdf13cc) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
+ROM_START( drgw2100hk )
+	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
+	ROM_LOAD16_WORD_SWAP( "dragon_ii_v-100-h.u2", 0x100000, 0x080000, CRC(c6e2e6ec) SHA1(84145dfb26857ea20efb233363f175bc9bb25b0c) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 - romless */
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
+	ROM_LOAD( "pgm_t0200.u7", 0x400000, 0x400000, CRC(b0f6534d) SHA1(174cacd81169a0e0d14790ac06d03caed737e05d) )
+	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
+	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
+	ROM_LOAD( "pgm_a0200.u5", 0x000000, 0x400000, CRC(13b95069) SHA1(4888b06002afb18eab81c010e9362629045767af) )
+	ROM_REGION( 0x400000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
+	ROM_LOAD( "pgm_b0200.u9", 0x000000, 0x400000, CRC(932d0f13) SHA1(4b8e008f9c617cb2b95effeb81abc065b30e5c86) )
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
+ROM_END
+
 ROM_START( dw2001 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "pgm_p01s.u20", 0x000000, 0x020000, CRC(e42b166e) SHA1(2a9df9ec746b14b74fae48b1a438da14973702ea) ) /* (BIOS) */
@@ -6340,7 +6596,6 @@ GAMEX( 1997, orlegend, pgm,        pgm,     pgm,      orlegend,  ROT0, "IGS", "O
 GAMEX( 1997, orlegnde, orlegend,   pgm,     pgm,      orlegend,  ROT0, "IGS", "Oriental Legend - Xi Yo Gi Shi Re Zuang (ver. 112)", GAME_IMPERFECT_SOUND )
 GAMEX( 1997, orlegndc, orlegend,   pgm,     pgm,      orlegend,  ROT0, "IGS", "Oriental Legend - Xi Yo Gi Shi Re Zuang (ver. 112, Chinese Board)", GAME_IMPERFECT_SOUND )
 
-GAMEX( 1997, dragwld2, pgm,        pgm,     pgm,      dragwld2,  ROT0, "IGS", "Zhong Guo Long II (ver. 100C, China)", GAME_IMPERFECT_SOUND )
 
 GAMEX( 1998, olds,     pgm,        olds,    olds,     olds,      ROT0, "IGS", "Oriental Legend Special - Xi You Shi E Zhuan Super (ver. 101, Korean Board)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND )
 GAMEX( 1998, olds103t, olds,       pgm,     pgm,      olds103t,  ROT0, "IGS", "Oriental Legend Special - Xi You Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)", GAME_IMPERFECT_SOUND )
@@ -6392,6 +6647,12 @@ GAMEX( 2001, martmast,    pgm,      pgm_arm_type2_22m, pgm, martmast,  ROT0, "IG
 GAMEX( 2001, martmast104c, martmast, pgm_arm_type2_22m, pgm, martmast,  ROT0, "IGS", "Martial Masters / Xing Yi Quan (ver. 104, 102, 101CN)", GAME_IMPERFECT_SOUND )
 GAMEX( 2001, martmast103c, martmast, pgm_arm_type2_22m, pgm, martmast,  ROT0, "IGS", "Martial Masters / Xing Yi Quan (ver. 103, 102, 101CN)", GAME_IMPERFECT_SOUND )
 GAMEX( 2001, martmast102c, martmast, pgm_arm_type2_22m, pgm, martmast,  ROT0, "IGS", "Martial Masters / Xing Yi Quan (ver. 102, 101, 101CN)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2,      pgm,   drgw2, pgm, drgw2,     ROT0, "IGS", "Dragon World II (ver. 110X, Export)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2100x,  drgw2, drgw2, pgm, dw2v100x,  ROT0, "IGS", "Dragon World II (ver. 100X, Export)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2100j,  drgw2, drgw2, pgm, drgw2j,    ROT0, "IGS (Alta license)", "Chuugokuryuu II (ver. 100J, Japan)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2101c,  drgw2, drgw2, pgm, drgw2c101, ROT0, "IGS", "Zhongguo Long II (ver. 101C, China)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2100c,  drgw2, drgw2, pgm, drgw2c,    ROT0, "IGS", "Zhongguo Long II (ver. 100C, China)", GAME_IMPERFECT_SOUND )
+GAMEX( 1997, drgw2100hk, drgw2, drgw2, pgm, drgw2hk,   ROT0, "IGS", "Dungfong Zi Zyu II (ver. 100H, Hong Kong)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING )
 GAMEX( 2001, dw2001,      pgm,      pgm_arm_type2_22m, pgm, dw2001,    ROT0, "IGS", "Chuugokuryuu 2001 [Dragon World 2001] (V100 02/21/01 16:05:16, Japan)", GAME_IMPERFECT_SOUND )
 GAMEX( 2001, dwpc,        pgm,      pgm_arm_type2_22m, pgm, dwpc,      ROT0, "IGS", "Zhongguo Long Pretty Chance [Dragon World Pretty Chance] (V110 03/19/02 11:13:16, China)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING ) /* only the Japanese internal ROM is dumped: stops at "ASIC27 NOT DETECT" */
 GAMEX( 2001, dwpc101j,    dwpc,     pgm_arm_type2_22m, pgm, dwpc101j,  ROT0, "IGS", "Chuugokuryuu Pretty Chance [Dragon World Pretty Chance] (V101 09/26/01 10:23:26, Japan)", GAME_IMPERFECT_SOUND )

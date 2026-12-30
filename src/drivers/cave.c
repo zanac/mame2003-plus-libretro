@@ -45,6 +45,7 @@ To Do:
 #include "state.h"
 #include "vidhrdw/generic.h"
 #include "machine/eeprom.h"
+#include "machine/ticket.h"
 #include "cpu/z80/z80.h"
 #include "cave.h"
 
@@ -63,12 +64,14 @@ static UINT8 unknown_irq;
 static UINT8 agallet_vblank_irq;
 
 /* Update the IRQ state based on all possible causes */
+static int cave_irq_level = 1;	/* 68000 IRQ level of the interrupt causes (Koro Koro Quest uses 2) */
+
 static void update_irq_state(void)
 {
 	if (vblank_irq || sound_irq || unknown_irq)
-		cpunum_set_input_line(0, 1, ASSERT_LINE);
+		cpunum_set_input_line(0, cave_irq_level, ASSERT_LINE);
 	else
-		cpunum_set_input_line(0, 1, CLEAR_LINE);
+		cpunum_set_input_line(0, cave_irq_level, CLEAR_LINE);
 }
 
 static void cave_vblank_start(int param)
@@ -903,6 +906,142 @@ ADDRESS_MAP_END
 
 
 /***************************************************************************
+								Koro Koro Quest
+***************************************************************************/
+
+static data16_t korokoro_leds;
+
+static READ16_HANDLER( korokoro_input0_r )
+{
+	/* bit 15: hopper line (active low) */
+	return (readinputport(0) & 0x7fff) | ((ticket_dispenser_0_r(0) & 0x80) ? 0 : 0x8000);
+}
+
+static READ16_HANDLER( korokoro_input1_r )
+{
+	return (readinputport(1) & ~0x1000) | ((EEPROM_read_bit() & 0x01) << 12);
+}
+
+static WRITE16_HANDLER( korokoro_leds_w )
+{
+	COMBINE_DATA(&korokoro_leds);
+	set_led_status(0, korokoro_leds & 0x8000);
+	set_led_status(1, korokoro_leds & 0x4000);
+	coin_counter_w(0, korokoro_leds & 0x0010);
+}
+
+static WRITE16_HANDLER( korokoro_eeprom_w )
+{
+	if ( ACCESSING_MSB )  /* even address*/
+	{
+		/* hopper motor */
+		ticket_dispenser_0_w(0, (data & 0x0100) ? 0x80 : 0);
+
+		/* latch the bit*/
+		EEPROM_write_bit(data & 0x4000);
+
+		/* reset line asserted: reset.*/
+		EEPROM_set_cs_line((data & 0x1000) ? CLEAR_LINE : ASSERT_LINE );
+
+		/* clock line asserted: write latch or select next bit to read*/
+		EEPROM_set_clock_line((data & 0x2000) ? ASSERT_LINE : CLEAR_LINE );
+	}
+}
+
+static ADDRESS_MAP_START( korokoro_map, ADDRESS_SPACE_PROGRAM, 16 )
+	AM_RANGE(0x000000, 0x07ffff) AM_READWRITE(MRA16_ROM, MWA16_ROM)	/* ROM*/
+	AM_RANGE(0x100000, 0x107fff) AM_READWRITE(MRA16_RAM, cave_vram_0_w) AM_BASE(&cave_vram_0)	/* Layer 0*/
+	AM_RANGE(0x140000, 0x140005) AM_READWRITE(MRA16_RAM, MWA16_RAM) AM_BASE(&cave_vctrl_0)	/* Layer 0 Control*/
+	AM_RANGE(0x180000, 0x187fff) AM_READWRITE(MRA16_RAM, MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites*/
+	AM_RANGE(0x1c0000, 0x1c0007) AM_READ(cave_irq_cause_r)	/* IRQ Cause*/
+	AM_RANGE(0x1c0000, 0x1c007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs)	/* Video Regs*/
+	AM_RANGE(0x200000, 0x207fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette*/
+	AM_RANGE(0x240000, 0x240003) AM_WRITE(cave_sound_w)	/* YMZ280*/
+	AM_RANGE(0x280000, 0x280001) AM_READ(korokoro_input0_r)	/* Inputs + Hopper*/
+	AM_RANGE(0x280002, 0x280003) AM_READ(korokoro_input1_r)	/* Inputs + EEPROM*/
+	AM_RANGE(0x280008, 0x280009) AM_WRITE(korokoro_leds_w)	/* Leds*/
+	AM_RANGE(0x28000a, 0x28000b) AM_WRITE(korokoro_eeprom_w)	/* EEPROM + Hopper*/
+	AM_RANGE(0x28000c, 0x28000d) AM_WRITE(MWA16_NOP)	/* 0 (watchdog?)*/
+	AM_RANGE(0x300000, 0x30ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM)	/* RAM*/
+ADDRESS_MAP_END
+
+
+/***************************************************************************
+								Pac-Carnival
+***************************************************************************/
+
+static READ16_HANDLER( paccarn_input0_r )
+{
+	int bet = readinputport(2);
+	int res = readinputport(0) & ~0x98;
+
+	res |= (EEPROM_read_bit() & 0x01) << 3;					/* EEPROM*/
+	if (!(bet & 0x05))							res |= 0x10;	/* Bet 4 (or 12)*/
+	if (!(ticket_dispenser_0_r(0) & 0x80))		res |= 0x80;	/* hopper*/
+	return res;
+}
+
+static READ16_HANDLER( paccarn_input1_r )
+{
+	int res = readinputport(1) & ~0x10;
+
+	if (!(readinputport(2) & 0x06))	res |= 0x10;	/* Bet 8 (or 12)*/
+	return res;
+}
+
+static WRITE16_HANDLER( paccarn_leds_w )
+{
+	if (ACCESSING_LSB)
+	{
+		set_led_status(0, data & 0x01);	/* pac-man*/
+		set_led_status(1, data & 0x02);	/* ms. pac-man*/
+		set_led_status(2, data & 0x08);	/* start*/
+		ticket_dispenser_0_w(0, (data & 0x40) ? 0x80 : 0);	/* hopper*/
+	}
+}
+
+static WRITE16_HANDLER( paccarn_eeprom_w )
+{
+	if (ACCESSING_LSB)
+	{
+		/* latch the bit*/
+		EEPROM_write_bit(data & 0x20);
+
+		/* reset line asserted: reset.*/
+		EEPROM_set_cs_line((data & 0x08) ? CLEAR_LINE : ASSERT_LINE );
+
+		/* clock line asserted: write latch or select next bit to read*/
+		EEPROM_set_clock_line((data & 0x10) ? ASSERT_LINE : CLEAR_LINE );
+	}
+}
+
+static WRITE16_HANDLER( paccarn_videoregs_w )
+{
+	if (offset == 0x68/2)
+		watchdog_reset16_w(0, data, mem_mask);	/* watchdog (3 s) */
+	else
+		COMBINE_DATA(&cave_videoregs[offset]);
+}
+
+static ADDRESS_MAP_START( paccarn_map, ADDRESS_SPACE_PROGRAM, 16 )
+	AM_RANGE(0x000000, 0x07ffff) AM_READWRITE(MRA16_ROM, MWA16_ROM)	/* ROM*/
+	AM_RANGE(0x100000, 0x10ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM) AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)	/* RAM (battery)*/
+	AM_RANGE(0x200000, 0x207fff) AM_READWRITE(MRA16_RAM, MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites (banks 0-1)*/
+	AM_RANGE(0x208000, 0x20ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM)	/* Sprites (banks 2-3, unused)*/
+	AM_RANGE(0x300000, 0x307fff) AM_READWRITE(MRA16_RAM, cave_vram_0_w) AM_BASE(&cave_vram_0)	/* Layer 0*/
+	AM_RANGE(0x400000, 0x400001) AM_READ(paccarn_input0_r)	/* Inputs + EEPROM + Hopper*/
+	AM_RANGE(0x400002, 0x400003) AM_READ(paccarn_input1_r)	/* Inputs*/
+	AM_RANGE(0x500000, 0x50ffff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette*/
+	AM_RANGE(0x600000, 0x600005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0)	/* Layer 0 Control*/
+	AM_RANGE(0x700000, 0x700007) AM_READ(cave_irq_cause_r)	/* IRQ Cause*/
+	AM_RANGE(0x700000, 0x70007f) AM_WRITE(paccarn_videoregs_w) AM_BASE(&cave_videoregs)	/* Video Regs + Watchdog*/
+	AM_RANGE(0x800000, 0x800001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)	/* M6295*/
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(paccarn_leds_w)	/* Leds + Hopper*/
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(paccarn_eeprom_w)	/* EEPROM*/
+ADDRESS_MAP_END
+
+
+/***************************************************************************
 
 
 						Memory Maps - Sound CPU (Optional)
@@ -1506,6 +1645,52 @@ INPUT_PORTS_START( sailormn )
 INPUT_PORTS_END
 
 /* Different layout */
+INPUT_PORTS_START( korokoro )
+	PORT_START	/* IN0 - $280000.w*/
+	PORT_BIT_IMPULSE( 0x0001, IP_ACTIVE_LOW, IPT_COIN1, 10 )
+	PORT_BIT_IMPULSE( 0x0002, IP_ACTIVE_LOW, IPT_COIN2, 10 )
+	PORT_BIT_IMPULSE( 0x0004, IP_ACTIVE_LOW, IPT_COIN3, 10 )
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* round  button (choose)*/
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* square button (select in service mode / medal out in game)*/
+	PORT_BIT(  0x0fe0, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* service medal out?*/
+	PORT_SERVICE( 0x2000, IP_ACTIVE_LOW )
+	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* service coin*/
+	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SPECIAL )	/* hopper*/
+
+	PORT_START	/* IN1 - $280002.w*/
+	PORT_BIT(  0x1000, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* EEPROM*/
+	PORT_BIT(  0xefff, IP_ACTIVE_LOW, IPT_UNKNOWN )
+INPUT_PORTS_END
+
+INPUT_PORTS_START( paccarn )
+	PORT_START	/* IN0 - $400000.w*/
+	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
+	PORT_BIT_IMPULSE( 0x02, IP_ACTIVE_LOW, IPT_COIN2, 10 )	/* credits*/
+	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(  0x08, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* EEPROM*/
+	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_SPECIAL )	/* Bet 4*/
+	PORT_BITX( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1, "Bet 2", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_START1 )
+	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_SPECIAL )	/* hopper*/
+
+	PORT_START	/* IN1 - $400002.w*/
+	PORT_BIT(  0x07, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_DIPNAME( 0x08, 0x08, "Self Test" )
+	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_SPECIAL )	/* Bet 8*/
+	PORT_BITX( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2, "Bet 3", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+	PORT_BIT_IMPULSE( 0x40, IP_ACTIVE_LOW, IPT_COIN1, 10 )	/* medal*/
+	PORT_BITX( 0x80, IP_ACTIVE_LOW, IPT_SERVICE2, "Payout", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+
+	PORT_START	/* BET - holding together Bet 4 and Bet 8 activates Bet 12 in IO Test Mode*/
+	PORT_BITX( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3, "Bet 4", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+	PORT_BITX( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON4, "Bet 8", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+	PORT_BITX( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON5, "Bet 12", IP_KEY_DEFAULT, IP_JOY_DEFAULT )
+INPUT_PORTS_END
+
+
 INPUT_PORTS_START( guwange )
 	PORT_START	/* IN0 - Player 1 & 2*/
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )
@@ -1794,6 +1979,19 @@ static struct GfxDecodeInfo sailormn_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+
+/***************************************************************************
+								Koro Koro Quest
+***************************************************************************/
+
+static struct GfxDecodeInfo korokoro_gfxdecodeinfo[] =
+{
+	/* $4000 real colors: sprites use $3c00-$3fff and layer 0 $400-$7ff,
+	   both 4 bits deep, mapped through the colortable (see PALETTE_INIT) */
+/*    REGION_GFX1										*/ /* Sprites*/
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4000, 0x40 }, /* [0] Layer 0*/
+	{ -1 }
+};
 
 /***************************************************************************
 								Uo Poko
@@ -2405,6 +2603,141 @@ static MACHINE_DRIVER_START( uopoko )
 	MDRV_SOUND_ATTRIBUTES(SOUND_SUPPORTS_STEREO)
 	MDRV_SOUND_ADD(YMZ280B, ymz280b_intf)
 MACHINE_DRIVER_END
+
+/***************************************************************************
+								Koro Koro Quest
+***************************************************************************/
+
+static MACHINE_INIT( korokoro )
+{
+	machine_init_cave();
+	ticket_dispenser_init(200, 1, 1);
+}
+
+static MACHINE_DRIVER_START( korokoro )
+
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M68000, 16000000)
+	MDRV_CPU_PROGRAM_MAP(korokoro_map, 0)
+	MDRV_CPU_VBLANK_INT(cave_interrupt,1)
+
+	MDRV_FRAMES_PER_SECOND(15625/271.5)
+	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_INIT(korokoro)
+	MDRV_NVRAM_HANDLER(cave)
+
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(320, 240)
+	MDRV_VISIBLE_AREA(0, 320-1-2, 0, 240-1-1)
+	MDRV_GFXDECODE(korokoro_gfxdecodeinfo)
+	MDRV_PALETTE_LENGTH(0x4000)
+	MDRV_COLORTABLE_LENGTH(0x8000)
+
+	MDRV_PALETTE_INIT(korokoro)
+	MDRV_VIDEO_START(cave_1_layer)
+	MDRV_VIDEO_UPDATE(cave)
+
+	/* sound hardware */
+	MDRV_SOUND_ATTRIBUTES(SOUND_SUPPORTS_STEREO)
+	MDRV_SOUND_ADD(YMZ280B, ymz280b_intf)
+MACHINE_DRIVER_END
+
+
+/***************************************************************************
+								Pac-Carnival
+***************************************************************************/
+
+static struct EEPROM_interface eeprom_interface_93C46_streaming =
+{
+	6,				/* address bits	6*/
+	16,				/* data bits	16*/
+	"*110",			/* read			1 10 aaaaaa*/
+	"*101",			/* write		1 01 aaaaaa dddddddddddddddd*/
+	"*111",			/* erase		1 11 aaaaaa*/
+	"*10000xxxx",	/* lock			1 00 00xxxx*/
+	"*10011xxxx",	/* unlock		1 00 11xxxx*/
+	1,				/* sequential reads*/
+	8				/* busy after a write (the board test waits for DO low, then high)*/
+};
+
+/* EEPROM, then the battery backed RAM as big endian words (as the 68000 sees it) */
+static NVRAM_HANDLER( paccarn )
+{
+	UINT8 buf[2];
+	int i;
+
+	if (read_or_write)
+	{
+		EEPROM_save(file);
+		for (i = 0; i < generic_nvram_size / 2; i++)
+		{
+			buf[0] = generic_nvram16[i] >> 8;
+			buf[1] = generic_nvram16[i] & 0xff;
+			mame_fwrite(file, buf, 2);
+		}
+	}
+	else
+	{
+		EEPROM_init(&eeprom_interface_93C46_streaming);
+		memset(generic_nvram16, 0, generic_nvram_size);
+		if (file)
+		{
+			EEPROM_load(file);
+			for (i = 0; i < generic_nvram_size / 2; i++)
+			{
+				if (mame_fread(file, buf, 2) != 2) break;
+				generic_nvram16[i] = (buf[0] << 8) | buf[1];
+			}
+		}
+	}
+}
+
+static MACHINE_INIT( paccarn )
+{
+	machine_init_cave();
+	ticket_dispenser_init(200, 1, 1);
+
+	/* the watchdog runs from power on: the game halts after the NVRAM setup and waits for it */
+	watchdog_reset16_w(0, 0, 0);
+}
+
+static struct OKIM6295interface paccarn_okim6295_interface =
+{
+	1,
+	{ 4220000/4/132 },		/* 4.220MHz / 4, pin 7 high (not verified)*/
+	{ REGION_SOUND1 },
+	{ 100 }
+};
+
+static MACHINE_DRIVER_START( paccarn )
+
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M68000, 28000000/2)
+	MDRV_CPU_PROGRAM_MAP(paccarn_map, 0)
+	MDRV_CPU_VBLANK_INT(cave_interrupt,1)
+
+	MDRV_FRAMES_PER_SECOND(15625/271.5)
+	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_INIT(paccarn)
+	MDRV_NVRAM_HANDLER(paccarn)
+
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(0x200, 240)
+	MDRV_VISIBLE_AREA(0x80, 0x80 + 0x140-1, 0, 240-1)
+	MDRV_GFXDECODE(uopoko_gfxdecodeinfo)
+	MDRV_PALETTE_LENGTH(0x8000)
+
+	MDRV_VIDEO_START(cave_1_layer)
+	MDRV_VIDEO_UPDATE(cave)
+
+	/* sound hardware */
+	MDRV_SOUND_ADD(OKIM6295, paccarn_okim6295_interface)
+MACHINE_DRIVER_END
+
 
 
 /***************************************************************************
@@ -3600,6 +3933,37 @@ OSC:	28.0, 16.0, 16.9 MHz
 
 ***************************************************************************/
 
+ROM_START( korokoro )
+	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "mp-001_ver07.u0130", 0x000000, 0x080000, CRC(86c7241f) SHA1(c9f0ab63c4fe36df1300445e9bb0d5c6a1bb733f) )
+
+	ROM_REGION( 0x180000 * 2, REGION_GFX1, 0 )		/* Sprites: * 2 , do not dispose */
+	ROM_LOAD( "mp-001_ver01.u1066", 0x000000, 0x100000, CRC(c5c6af7e) SHA1(13ac26fd703672a01d629be4e5efe9fb8720a4fb) )
+	ROM_LOAD( "mp-001_ver01.u1051", 0x100000, 0x080000, CRC(fe5e28e8) SHA1(44da1a7d813b149f9bae351bbcbd0bc2d4c70e10) )
+
+	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
+	ROM_LOAD( "mp-001_ver01.u1060", 0x000000, 0x100000, CRC(ec9cf9d8) SHA1(32fa7120e30c14e484de3b3a9c93efe3654d43c8) )
+
+	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* Samples */
+	ROM_LOAD( "mp-001_ver01.u1186", 0x000000, 0x100000, CRC(d16e7c5d) SHA1(1f825ace3ed2e23c8d3212320c4645d3d52214c7) )
+ROM_END
+
+ROM_START( paccarn )
+	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
+	ROM_LOAD16_WORD_SWAP( "pl1-mpr0b.u41", 0x00000, 0x80000, CRC(ef6b08ea) SHA1(61fe4db433a154233c4e1efd248ad51ba1d265d0) )
+
+	ROM_REGION( 0x100000 * 2, REGION_GFX1, 0 )		/* Sprites: * 2 , do not dispose */
+	ROM_LOAD16_BYTE( "pl1-obj0.u52", 0x00000, 0x80000, CRC(1dd7c292) SHA1(e78d4be35c24616a1954910039e381869246a246) )
+	ROM_LOAD16_BYTE( "pl1-obj1.u53", 0x00001, 0x80000, CRC(7b9935d0) SHA1(ef05230689124d0999ba9e472968e04d6e75c405) )
+
+	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
+	ROM_LOAD16_BYTE( "pl1-cha0.u60", 0x00000, 0x40000, CRC(7977662e) SHA1(5aaa69ffaa62b20196a7b638232716b7c6391490) )
+	ROM_LOAD16_BYTE( "pl1-cha1.u61", 0x00001, 0x40000, CRC(2150eafa) SHA1(e744a0861ee8a76c2bb24f681df38966df5dc9f0) )
+
+	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* Samples */
+	ROM_LOAD( "pl1-voi0.u27", 0x00000, 0x40000, CRC(e22b87e3) SHA1(83a6952fb0f695bb74cc5a3a1e24a916b6de9c8e) )
+ROM_END
+
 ROM_START( uopoko )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
 	ROM_LOAD16_BYTE( "u26j.bin", 0x000000, 0x080000, CRC(e7eec050) SHA1(cf3a77741029f96dbbec5ca7217a1723e4233cff) )
@@ -3662,6 +4026,7 @@ DRIVER_INIT( agallet )
 
 /*	Speed Hack*/
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xb80000, 0xb80001, 0, 0, agallet_irq_cause_r);
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( dfeveron )
@@ -3674,6 +4039,7 @@ DRIVER_INIT( dfeveron )
 	cave_spritetype = 0;	/* "normal" sprites*/
 	cave_kludge = 2;
 	time_vblank_irq = 100;
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( feversos )
@@ -3686,6 +4052,7 @@ DRIVER_INIT( feversos )
 	cave_spritetype = 0;	/* "normal" sprites */
 	cave_kludge = 2;
 	time_vblank_irq = 100;
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( ddonpach )
@@ -3698,6 +4065,7 @@ DRIVER_INIT( ddonpach )
 	cave_spritetype = 1;	/* "different" sprites (no zooming?)*/
 	cave_kludge = 0;
 	time_vblank_irq = 90;
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( esprade )
@@ -3717,6 +4085,7 @@ DRIVER_INIT( esprade )
 		rom[0x118A/2] = 0x4e71;			/*palette fix	118A: 5548				SUBQ.W	#2,A0		--> NOP*/
 	}
 #endif
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( gaia )
@@ -3727,6 +4096,7 @@ DRIVER_INIT( gaia )
 	cave_spritetype = 2;	/* "normal" sprites with different position handling*/
 	cave_kludge = 0;
 	time_vblank_irq = 2000;	/**/
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( guwange )
@@ -3739,6 +4109,7 @@ DRIVER_INIT( guwange )
 	cave_spritetype = 0;	/* "normal" sprites*/
 	cave_kludge = 0;
 	time_vblank_irq = 2000;	/**/
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( hotdogst )
@@ -3751,6 +4122,7 @@ DRIVER_INIT( hotdogst )
 	cave_spritetype = 2;	/* "normal" sprites with different position handling*/
 	cave_kludge = 0;
 	time_vblank_irq = 2000;	/**/
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( mazinger )
@@ -3780,6 +4152,7 @@ DRIVER_INIT( mazinger )
 
 	/* setup extra ROM */
 	memory_set_bankptr(1,memory_region(REGION_USER1));
+	cave_irq_level = 1;
 }
 
 
@@ -3793,6 +4166,7 @@ DRIVER_INIT( metmqstr )
 	cave_spritetype = 2;	/* "normal" sprites with different position handling*/
 	cave_kludge = 3;
 	time_vblank_irq = 17376;
+	cave_irq_level = 1;
 }
 
 
@@ -3834,6 +4208,7 @@ DRIVER_INIT( pwrinst2 )
 
 	/* set up data Roms */
 	memcpy(data_rom, memory_region(REGION_USER1), memory_region_length(REGION_USER1));
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( plegends )
@@ -3868,6 +4243,7 @@ DRIVER_INIT( plegends )
 	/* set up data ROMs */
 	memcpy(data_rom, memory_region(REGION_USER1), memory_region_length(REGION_USER1));
 	
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( sailormn )
@@ -3896,6 +4272,7 @@ DRIVER_INIT( sailormn )
 	cave_spritetype = 2;	/* "normal" sprites with different position handling*/
 	cave_kludge = 1;
 	time_vblank_irq = 2000;
+	cave_irq_level = 1;
 }
 
 DRIVER_INIT( uopoko )
@@ -3908,8 +4285,38 @@ DRIVER_INIT( uopoko )
 	cave_spritetype = 0;	/* "normal" sprites*/
 	cave_kludge = 2;
 	time_vblank_irq = 2000;	/**/
+	cave_irq_level = 1;
 }
 
+
+DRIVER_INIT( korokoro )
+{
+	cave_irq_level = 2;
+	cave_default_eeprom = 0;
+	cave_default_eeprom_length = 0;
+	cave_region_byte = -1;
+
+	unpack_sprites();
+	cave_spritetype = 0;	/* "normal" sprites*/
+	cave_kludge = 0;
+	time_vblank_irq = 2000;
+
+	korokoro_leds = 0;
+	state_save_register_UINT16("korokoro", 0, "leds", &korokoro_leds, 1);
+}
+
+DRIVER_INIT( paccarn )
+{
+	cave_irq_level = 1;
+	cave_default_eeprom = 0;
+	cave_default_eeprom_length = 0;
+	cave_region_byte = -1;
+
+	unpack_sprites();
+	cave_spritetype = 2;	/* zooming sprites, 10 bit coordinates (video register 5 bits 12-13 are 0)*/
+	cave_kludge = 3;		/* delayed sprites, unknown irq at the end of vblank*/
+	time_vblank_irq = 17376;
+}
 
 /***************************************************************************
 
@@ -3939,6 +4346,8 @@ GAME( 1998, feversos, dfeveron, dfeveron, cave,     feversos, ROT270, "Cave (Nih
 GAME( 1998, esprade,  0,        esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (International Ver 1998 4-22)" )
 GAME( 1998, espradej, esprade,  esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (Japan Ver 1998 4-21)" )
 GAME( 1998, espradeo, esprade,  esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (Japan Ver 1998 4-14)" )
+GAME( 1996, paccarn,  0,        paccarn,  paccarn,  paccarn,  ROT0,   "Namco",                                "Pac-Carnival"               )
+GAME( 1999, korokoro, 0,        korokoro, korokoro, korokoro, ROT0,   "Takumi",                               "Koro Koro Quest (Japan)"    )
 GAME( 1998, uopoko,   0,        uopoko,   cave,     uopoko,   ROT0,   "Cave (Jaleco license)",                "Uo Poko (Japan)"            )
 GAME( 1999, guwange,  0,        guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan)"            )
 GAME( 2000, guwanges, guwange,  guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan Special Ver 2000 7-7)" )

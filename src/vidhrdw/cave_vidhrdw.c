@@ -149,6 +149,21 @@ PALETTE_INIT( dfeveron )
 			colortable[color * 256 + pen] = color * 16 + pen;
 }
 
+PALETTE_INIT( korokoro )
+{
+	int color, pen;
+
+	/* Sprites: 4 bit deep, $40 color codes from $3c00 (the sprite routine multiplies the color code by $100) */
+	for( color = 0; color < 0x40; color++ )
+		for( pen = 0; pen < 16; pen++ )
+			colortable[color * 256 + pen] = 0x3c00 + color * 16 + pen;
+
+	/* Layer 0: 4 bit deep, $40 color codes from $400 */
+	for( color = 0; color < 0x40; color++ )
+		for( pen = 0; pen < 16; pen++ )
+			colortable[color * 16 + pen + 0x4000] = 0x400 + color * 16 + pen;
+}
+
 PALETTE_INIT( ddonpach )
 {
 	int color, pen;

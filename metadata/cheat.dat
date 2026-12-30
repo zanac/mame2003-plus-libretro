@@ -30642,10 +30642,10 @@ dragrace:0:00D5:00:000:Infinite Time PL1
 dragrace:0:00D3:00:000:Infinite Time PL2
 
 ; [ Zhong Guo Long II (ver. 100C, China) ]
-dragwld2:0:814271:F0:000:Infinite Time PL1
-dragwld2:0:81138E:03:000:Infinite Backs PL1
-dragwld2:0:81138F:03:000:Infinite Helps PL1
-dragwld2:0:811390:03:000:Infinite Bombs PL1
+drgw2100c:0:814271:F0:000:Infinite Time PL1
+drgw2100c:0:81138E:03:000:Infinite Backs PL1
+drgw2100c:0:81138F:03:000:Infinite Helps PL1
+drgw2100c:0:811390:03:000:Infinite Bombs PL1
 
 ; [ Drakton ]
 drakton:0:0000:00:999:[ There are no cheats   ]:REASON 1

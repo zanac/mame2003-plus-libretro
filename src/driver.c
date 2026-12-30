@@ -2050,6 +2050,8 @@ V-V                           TP-027
 	DRIVER( esprade )	/* (c) 1998 Atlus/Cave */
 	DRIVER( espradej )	/* (c) 1998 Atlus/Cave (Japan) */
 	DRIVER( espradeo )	/* (c) 1998 Atlus/Cave (Japan) */
+	DRIVER( paccarn )	/* (c) 1996 Namco */
+	DRIVER( korokoro )	/* (c) 1999 Takumi */
 	DRIVER( uopoko )	/* (c) 1998 Cave + Jaleco license */
 	DRIVER( guwange )	/* (c) 1999 Atlus/Cave */
 	DRIVER( guwanges )	/* (c) 2000 Atlus/Cave */
@@ -6382,7 +6384,12 @@ Other Sun games
 	DRIVER( orlegndc )	/* (c) 1997 */
 	DRIVER( olds )          /* (c) 1998 */
 	DRIVER( olds103t )      /* (c) 1998 */
-	DRIVER( dragwld2 )	/* (c) 1997 */
+	DRIVER( drgw2 )		/* (c) 1997 IGS */
+	DRIVER( drgw2100x )	/* (c) 1997 IGS */
+	DRIVER( drgw2100j )	/* (c) 1997 IGS */
+	DRIVER( drgw2101c )	/* (c) 1997 IGS */
+	DRIVER( drgw2100c )	/* (c) 1997 IGS */
+	DRIVER( drgw2100hk )	/* (c) 1997 IGS */
 	DRIVER( killbld )	/* (c) 1998 */
 	DRIVER( kov )		/* (c) 1999 */
 	DRIVER( kovplus )	/* (c) 1999 */
