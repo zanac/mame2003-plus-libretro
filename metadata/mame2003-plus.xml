@@ -354298,132 +354298,196 @@
 		<driver status="preliminary" color="good" sound="good" graphic="good" palettesize="49664"/>
 	</game>
 	<game name="jchan" sourcefile="jchan.c">
-		<description>Jackie Chan - Kung Fu Master</description>
+		<description>Jackie Chan - The Kung-Fu Master (rev 4?)</description>
+		<year>1995</year>
+		<manufacturer>Kaneko</manufacturer>
+		<rom name="jm01x4.u67" size="524288" crc="ace80563" sha1="1d2774935aa046f258682c953f788cf95348bb0c" region="cpu1" offset="1"/>
+		<rom name="jm00x4.u68" size="524288" crc="08172186" sha1="7d6ade633bec18c4b2bbd54648c2e141fe925fbe" region="cpu1" offset="0"/>
+		<rom name="jm11x3.u69" size="524288" crc="d2e3f913" sha1="db2d790fba5351660a9525f545ab1b23dfe319b0" region="cpu1" offset="100001"/>
+		<rom name="jm10x3.u70" size="524288" crc="ee08fee1" sha1="5514bd8c625bc7cf8dd5da2f76b760716609b925" region="cpu1" offset="100000"/>
+		<rom name="jsp1x4.u86" size="524288" crc="787939d0" sha1="9d896834bc5f14cd759dd8fcfff3f15e97139238" region="cpu2" offset="1"/>
+		<rom name="jsp0x4.u87" size="524288" crc="1b27383e" sha1="eaea9722195d0356e5996d7648f31cffc07d3d9a" region="cpu2" offset="0"/>
+		<rom name="jc-100-00.179" size="4194304" crc="578d928c" sha1="1cfe04f9b02c04f95a85d6fe7c4306a535ff969f" region="gfx1" offset="0"/>
+		<rom name="jc-101-00.180" size="4194304" crc="7f5e1aca" sha1="66ed3deedfd55d88e7dcd017b9c2ce523ccb421a" region="gfx1" offset="400000"/>
+		<rom name="jc-102-00.181" size="4194304" crc="72caaa68" sha1="f6b98aa949768a306ac9bc5f9c05a1c1a3fb6c3f" region="gfx1" offset="800000"/>
+		<rom name="jc-103-00.182" size="4194304" crc="4e9e9fc9" sha1="bf799cdee930b7f71aea4d55c3dd6a760f7478bb" region="gfx1" offset="c00000"/>
+		<rom name="jc-104-00.183" size="2097152" crc="6b2a2e93" sha1="e34010e39043b67493bcb23a04828ab7cda8ba4d" region="gfx1" offset="1000000"/>
+		<rom name="jc-105-00.184" size="2097152" crc="73cad1f0" sha1="5dbe4e318948e4f74bfc2d0d59455d43ba030c0d" region="gfx1" offset="1200000"/>
+		<rom name="jc-108-00.185" size="2097152" crc="67dd1131" sha1="96f334378ae0267bdb3dc528635d8d03564bd859" region="gfx1" offset="1400000"/>
+		<rom name="jcs0x3.164" size="262144" crc="9a012cbc" sha1="b3e7390220c90d55dccfb96397f0af73925e36f9" region="gfx1" offset="1600000"/>
+		<rom name="jcs1x3.165" size="262144" crc="57ae7c8d" sha1="4086f638c2aabcee84e838243f0fd15cec5c040d" region="gfx1" offset="1600001"/>
+		<rom name="jc-106-00.171" size="2097152" crc="bc65661b" sha1="da28b8fcd7c7a0de427a54be2cf41a1d6a295164" region="gfx2" offset="0"/>
+		<rom name="jc-107-00.172" size="2097152" crc="92a86e8b" sha1="c37eddbc9d84239deb543504e27b5bdaf2528f79" region="gfx2" offset="200000"/>
+		<rom name="jc-200.00" size="1048576" crc="1f30c24e" sha1="0c413fc67c3ec020e6786e7157d82aa242c8d2ad" region="gfx3" offset="0"/>
+		<rom name="jc-301-00.85" size="1048576" crc="9c5b3077" sha1="db9a31e1c65d9f12d0f2fb316ced48a02aae089d" region="sound1" offset="0"/>
+		<rom name="jc-300-00.84" size="2097152" crc="13d5b1eb" sha1="b047594d0f1a71d89b8f072879ccba480f54a483" region="sound1" offset="200000"/>
+		<rom name="jcw0x0.u56" size="262144" crc="bcf25c2a" sha1="b57a563ab5c05b05d133eed3d099c4de997f37e4" region="sound1" offset="400000"/>
+		<rom name="jcd0x2.u13" size="131072" crc="011dae3e" sha1="348c5d4465d92be437f097e89e924d36cc681fc2" region="user1" offset="0"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="audio" name="YMZ280B" clock="16000000"/>
+		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="59.629276"/>
+		<sound channels="2"/>
+		<input players="2" control="joy8way" buttons="4" coins="2" service="yes" tilt="yes"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Flip Screen">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Demo Sounds">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Sound">
+			<dipvalue name="Mono"/>
+			<dipvalue name="Stereo" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free Play">
+			<dipvalue name="Off" default="yes"/>
+			<dipvalue name="On"/>
+		</dipswitch>
+		<dipswitch name="Blood Mode">
+			<dipvalue name="Normal"/>
+			<dipvalue name="High" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Special Prize Available">
+			<dipvalue name="No" default="yes"/>
+			<dipvalue name="Yes"/>
+		</dipswitch>
+		<dipswitch name="Buttons Layout">
+			<dipvalue name="3+1" default="yes"/>
+			<dipvalue name="2+2"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="good" graphic="imperfect" palettesize="32768"/>
+	</game>
+	<game name="jchana" sourcefile="jchan.c" cloneof="jchan" romof="jchan">
+		<description>Jackie Chan - The Kung-Fu Master (rev 3?)</description>
 		<year>1995</year>
 		<manufacturer>Kaneko</manufacturer>
 		<rom name="jm01x3.u67" size="524288" crc="c0adb141" sha1="de265e1da06e723492e0c2465cd04e25ce1c237f" region="cpu1" offset="1"/>
 		<rom name="jm00x3.u68" size="524288" crc="b1aadc5a" sha1="0a93693088c0a4b8a79159fb0ebac47d5556d800" region="cpu1" offset="0"/>
-		<rom name="jm11x3.u69" size="524288" crc="d2e3f913" sha1="db2d790fba5351660a9525f545ab1b23dfe319b0" region="cpu1" offset="100001"/>
-		<rom name="jm10x3.u70" size="524288" crc="ee08fee1" sha1="5514bd8c625bc7cf8dd5da2f76b760716609b925" region="cpu1" offset="100000"/>
+		<rom name="jm11x3.u69" merge="jm11x3.u69" size="524288" crc="d2e3f913" sha1="db2d790fba5351660a9525f545ab1b23dfe319b0" region="cpu1" offset="100001"/>
+		<rom name="jm10x3.u70" merge="jm10x3.u70" size="524288" crc="ee08fee1" sha1="5514bd8c625bc7cf8dd5da2f76b760716609b925" region="cpu1" offset="100000"/>
 		<rom name="jsp1x3.u86" size="524288" crc="d15d2b8e" sha1="e253f2d64fee6627f68833b441f41ea6bbb3ab07" region="cpu2" offset="1"/>
 		<rom name="jsp0x3.u87" size="524288" crc="ebec50b1" sha1="57d7bd728349c2b9d662bcf20a3be92902cb3ffb" region="cpu2" offset="0"/>
-		<rom name="jc-100.00" size="2097152" crc="c38c5f84" sha1="ce072c28ce02a0f79b7f5b5a2c16e5121ef6fc27" region="gfx1" dispose="yes" offset="0"/>
-		<rom name="jc-101.00" size="2097152" crc="cc47d68a" sha1="0ce2e010f2ced13d8dfca88d6f997175ba7ee417" region="gfx1" dispose="yes" offset="200000"/>
-		<rom name="jc-102.00" size="2097152" crc="e08f1dee" sha1="ca3efc531f65a1cb40d17aa933e0eb506459c836" region="gfx1" dispose="yes" offset="400000"/>
-		<rom name="jc-103.00" size="2097152" crc="ce0c81d8" sha1="b94b699317b123a0498f6da6d6e348d669e6860e" region="gfx1" dispose="yes" offset="600000"/>
-		<rom name="jc-104.00" size="2097152" crc="6b2a2e93" sha1="e34010e39043b67493bcb23a04828ab7cda8ba4d" region="gfx1" dispose="yes" offset="800000"/>
-		<rom name="jc-105.00" size="2097152" crc="73cad1f0" sha1="5dbe4e318948e4f74bfc2d0d59455d43ba030c0d" region="gfx1" dispose="yes" offset="a00000"/>
-		<rom name="jc-106.00" size="2097152" crc="bc65661b" sha1="da28b8fcd7c7a0de427a54be2cf41a1d6a295164" region="gfx2" dispose="yes" offset="0"/>
-		<rom name="jc-107.00" size="2097152" crc="92a86e8b" sha1="c37eddbc9d84239deb543504e27b5bdaf2528f79" region="gfx2" dispose="yes" offset="200000"/>
-		<rom name="jc-108.00" size="2097152" crc="67dd1131" sha1="96f334378ae0267bdb3dc528635d8d03564bd859" region="gfx2" dispose="yes" offset="400000"/>
-		<rom name="jc-200.00" size="1048576" crc="1f30c24e" sha1="0c413fc67c3ec020e6786e7157d82aa242c8d2ad" region="gfx3" dispose="yes" offset="0"/>
-		<rom name="jc-300.00" size="2097152" crc="13d5b1eb" sha1="b047594d0f1a71d89b8f072879ccba480f54a483" region="sound1" offset="0"/>
-		<rom name="jc-301.00" size="1048576" crc="9c5b3077" sha1="db9a31e1c65d9f12d0f2fb316ced48a02aae089d" region="sound1" offset="0"/>
-		<rom name="jcw0x0.u56" size="262144" crc="bcf25c2a" sha1="b57a563ab5c05b05d133eed3d099c4de997f37e4" region="sound2" offset="0"/>
+		<rom name="jc-100-00.179" merge="jc-100-00.179" size="4194304" crc="578d928c" sha1="1cfe04f9b02c04f95a85d6fe7c4306a535ff969f" region="gfx1" offset="0"/>
+		<rom name="jc-101-00.180" merge="jc-101-00.180" size="4194304" crc="7f5e1aca" sha1="66ed3deedfd55d88e7dcd017b9c2ce523ccb421a" region="gfx1" offset="400000"/>
+		<rom name="jc-102-00.181" merge="jc-102-00.181" size="4194304" crc="72caaa68" sha1="f6b98aa949768a306ac9bc5f9c05a1c1a3fb6c3f" region="gfx1" offset="800000"/>
+		<rom name="jc-103-00.182" merge="jc-103-00.182" size="4194304" crc="4e9e9fc9" sha1="bf799cdee930b7f71aea4d55c3dd6a760f7478bb" region="gfx1" offset="c00000"/>
+		<rom name="jc-104-00.183" merge="jc-104-00.183" size="2097152" crc="6b2a2e93" sha1="e34010e39043b67493bcb23a04828ab7cda8ba4d" region="gfx1" offset="1000000"/>
+		<rom name="jc-105-00.184" merge="jc-105-00.184" size="2097152" crc="73cad1f0" sha1="5dbe4e318948e4f74bfc2d0d59455d43ba030c0d" region="gfx1" offset="1200000"/>
+		<rom name="jc-108-00.185" merge="jc-108-00.185" size="2097152" crc="67dd1131" sha1="96f334378ae0267bdb3dc528635d8d03564bd859" region="gfx1" offset="1400000"/>
+		<rom name="jcs0x3.164" merge="jcs0x3.164" size="262144" crc="9a012cbc" sha1="b3e7390220c90d55dccfb96397f0af73925e36f9" region="gfx1" offset="1600000"/>
+		<rom name="jcs1x3.165" merge="jcs1x3.165" size="262144" crc="57ae7c8d" sha1="4086f638c2aabcee84e838243f0fd15cec5c040d" region="gfx1" offset="1600001"/>
+		<rom name="jc-106-00.171" merge="jc-106-00.171" size="2097152" crc="bc65661b" sha1="da28b8fcd7c7a0de427a54be2cf41a1d6a295164" region="gfx2" offset="0"/>
+		<rom name="jc-107-00.172" merge="jc-107-00.172" size="2097152" crc="92a86e8b" sha1="c37eddbc9d84239deb543504e27b5bdaf2528f79" region="gfx2" offset="200000"/>
+		<rom name="jc-200.00" merge="jc-200.00" size="1048576" crc="1f30c24e" sha1="0c413fc67c3ec020e6786e7157d82aa242c8d2ad" region="gfx3" offset="0"/>
+		<rom name="jc-301-00.85" merge="jc-301-00.85" size="1048576" crc="9c5b3077" sha1="db9a31e1c65d9f12d0f2fb316ced48a02aae089d" region="sound1" offset="0"/>
+		<rom name="jc-300-00.84" merge="jc-300-00.84" size="2097152" crc="13d5b1eb" sha1="b047594d0f1a71d89b8f072879ccba480f54a483" region="sound1" offset="200000"/>
+		<rom name="jcw0x0.u56" merge="jcw0x0.u56" size="262144" crc="bcf25c2a" sha1="b57a563ab5c05b05d133eed3d099c4de997f37e4" region="sound1" offset="400000"/>
 		<rom name="jcd0x1.u13" size="131072" crc="2a41da9c" sha1="7b1ba0efc0544e276196b9605df1881fde871708" region="user1" offset="0"/>
-		<rom name="jcs0x3.164" size="262144" crc="9a012cbc" sha1="b3e7390220c90d55dccfb96397f0af73925e36f9" region="gfx4" offset="0"/>
-		<rom name="jcs1x3.165" size="262144" crc="57ae7c8d" sha1="4086f638c2aabcee84e838243f0fd15cec5c040d" region="gfx4" offset="40000"/>
-		<chip type="cpu" name="68000" clock="12000000"/>
-		<video screen="raster" orientation="horizontal" width="512" height="512" aspectx="4" aspecty="3" refresh="60.000000"/>
-		<sound channels="0"/>
-		<input players="1"/>
-		<dipswitch name="Unknown">
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="audio" name="YMZ280B" clock="16000000"/>
+		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="59.629276"/>
+		<sound channels="2"/>
+		<input players="2" control="joy8way" buttons="4" coins="2" service="yes" tilt="yes"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Flip Screen">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
+		<dipswitch name="Demo Sounds">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Sound">
+			<dipvalue name="Mono"/>
+			<dipvalue name="Stereo" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free Play">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
+		<dipswitch name="Blood Mode">
+			<dipvalue name="Normal"/>
+			<dipvalue name="High" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Special Prize Available">
+			<dipvalue name="No" default="yes"/>
+			<dipvalue name="Yes"/>
+		</dipswitch>
+		<dipswitch name="Buttons Layout">
+			<dipvalue name="3+1" default="yes"/>
+			<dipvalue name="2+2"/>
+		</dipswitch>
+		<driver status="good" color="good" sound="good" graphic="imperfect" palettesize="32768"/>
+	</game>
+	<game name="jchan2" sourcefile="jchan.c">
+		<description>Jackie Chan in Fists of Fire</description>
+		<year>1995</year>
+		<manufacturer>Kaneko</manufacturer>
+		<rom name="j2p1x1.u67" size="524288" crc="5448c4bc" sha1="447835275d5454f86a51879490a6b22b06a23e81" region="cpu1" offset="1"/>
+		<rom name="j2p1x2.u68" size="524288" crc="52104ab9" sha1="d6647e628662bdb832270540ece18b265b7ce62d" region="cpu1" offset="0"/>
+		<rom name="j2p1x3.u69" size="524288" crc="8763ebca" sha1="daf6af42a34802ef9aa996e340e218779bad695f" region="cpu1" offset="100001"/>
+		<rom name="j2p1x4.u70" size="524288" crc="0f8e5e69" sha1="1f71042458f76b7d99382db6412fb6c362cd3ded" region="cpu1" offset="100000"/>
+		<rom name="j2p1x5.u86" size="524288" crc="dc897725" sha1="d3e94bac96497deb2f79996c2d4a349f6da5b1d6" region="cpu2" offset="1"/>
+		<rom name="j2p1x6.u87" size="524288" crc="594224f9" sha1="bc546a98c5f3c5b08f521c54a4b0e9e2cdf83ced" region="cpu2" offset="0"/>
+		<rom name="jc-100-00.179" size="4194304" crc="578d928c" sha1="1cfe04f9b02c04f95a85d6fe7c4306a535ff969f" region="gfx1" offset="0"/>
+		<rom name="jc-101-00.180" size="4194304" crc="7f5e1aca" sha1="66ed3deedfd55d88e7dcd017b9c2ce523ccb421a" region="gfx1" offset="400000"/>
+		<rom name="jc-102-00.181" size="4194304" crc="72caaa68" sha1="f6b98aa949768a306ac9bc5f9c05a1c1a3fb6c3f" region="gfx1" offset="800000"/>
+		<rom name="jc-103-00.182" size="4194304" crc="4e9e9fc9" sha1="bf799cdee930b7f71aea4d55c3dd6a760f7478bb" region="gfx1" offset="c00000"/>
+		<rom name="jc-104-00.183" size="2097152" crc="6b2a2e93" sha1="e34010e39043b67493bcb23a04828ab7cda8ba4d" region="gfx1" offset="1000000"/>
+		<rom name="jc-105-00.184" size="2097152" crc="73cad1f0" sha1="5dbe4e318948e4f74bfc2d0d59455d43ba030c0d" region="gfx1" offset="1200000"/>
+		<rom name="jc-108-00.185" size="2097152" crc="67dd1131" sha1="96f334378ae0267bdb3dc528635d8d03564bd859" region="gfx1" offset="1400000"/>
+		<rom name="j2g1x1.164" size="524288" crc="66a7ea6a" sha1="605cbc1eb50fb0decbea790f2a11e999d5fde762" region="gfx1" offset="1600000"/>
+		<rom name="j2g1x2.165" size="524288" crc="660e770c" sha1="1e385a6ee83559b269d2179e6c247238c0f3c850" region="gfx1" offset="1600001"/>
+		<rom name="jc-106-00.171" size="2097152" crc="bc65661b" sha1="da28b8fcd7c7a0de427a54be2cf41a1d6a295164" region="gfx2" offset="0"/>
+		<rom name="jc-107-00.172" size="2097152" crc="92a86e8b" sha1="c37eddbc9d84239deb543504e27b5bdaf2528f79" region="gfx2" offset="200000"/>
+		<rom name="jc-200.00" size="1048576" crc="1f30c24e" sha1="0c413fc67c3ec020e6786e7157d82aa242c8d2ad" region="gfx3" offset="0"/>
+		<rom name="jc-301-00.85" size="1048576" crc="9c5b3077" sha1="db9a31e1c65d9f12d0f2fb316ced48a02aae089d" region="sound1" offset="0"/>
+		<rom name="jc-300-00.84" size="2097152" crc="13d5b1eb" sha1="b047594d0f1a71d89b8f072879ccba480f54a483" region="sound1" offset="200000"/>
+		<rom name="j2m1x1.u56" size="262144" crc="baf6e25e" sha1="6b02f3eb1eafcd43022a9f60f98573d02277adfe" region="sound1" offset="400000"/>
+		<rom name="j2d1x1.u13" size="131072" crc="b2b7fc90" sha1="1b90c13bb41a313c4ed791a15d56073a7c29928b" region="user1" offset="0"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="cpu" name="68000" clock="16000000"/>
+		<chip type="audio" name="YMZ280B" clock="16000000"/>
+		<video screen="raster" orientation="horizontal" width="320" height="240" aspectx="4" aspecty="3" refresh="59.629276"/>
+		<sound channels="2"/>
+		<input players="2" control="joy8way" buttons="4" coins="2" service="yes" tilt="yes"/>
+		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Flip Screen">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
+		<dipswitch name="Demo Sounds">
+			<dipvalue name="Off"/>
+			<dipvalue name="On" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Sound">
+			<dipvalue name="Mono"/>
+			<dipvalue name="Stereo" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Free Play">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
+		<dipswitch name="Blood Mode">
+			<dipvalue name="Normal"/>
+			<dipvalue name="High" default="yes"/>
+		</dipswitch>
+		<dipswitch name="Unused">
 			<dipvalue name="Off" default="yes"/>
 			<dipvalue name="On"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
+		<dipswitch name="Buttons Layout">
+			<dipvalue name="3+1" default="yes"/>
+			<dipvalue name="2+2"/>
 		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<dipswitch name="Unknown">
-			<dipvalue name="Off" default="yes"/>
-			<dipvalue name="On"/>
-		</dipswitch>
-		<driver status="preliminary" color="good" sound="preliminary" graphic="good" palettesize="8192"/>
+		<driver status="good" color="good" sound="good" graphic="imperfect" palettesize="32768"/>
 	</game>
 	<game name="berlwall" sourcefile="kaneko16.c">
 		<description>The Berlin Wall (set 1)</description>

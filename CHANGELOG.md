@@ -163,6 +163,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Indian Battle
 * Invasion
 * Iron Fortress
+* Jackie Chan in Fists of Fire
 * Jammin (Atari Prototype)
 * Jingling Jiazu Genie 2000 - Romset `jingling`
 * Joe & Mac Returns
@@ -408,6 +409,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * Gongtit Jiucoi Iron Fortress (Hong Kong)
 * Hidden Catch (World) / Tul Lin Gu Lim Chat Ki '98 (Korea) (pcb ver 3.02)
 * Hidden Catch 2 (pcb ver 1.00) (Kor/Eng/Jpn/Chi)
+* Jackie Chan - The Kung-Fu Master (rev 3?)
 * Jumping Break (set 2)
 * Land Breaker (World) / Miss Tang Ja Ru Gi (Korea) (pcb ver 3.03) and (pcb ver 1.0) (AT89c52 protected)
 * Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128), (version 2.9 / 990108) and (version 1.05 / 981214)
@@ -611,6 +613,7 @@ The list of direct contributors to the MAME 2003-Plus github repository can be f
 * IGMO - Romset `igmo` color fixed
 * Imago - Romsets `imago` and `imagoa`
 * Iron Horse - Romset `ironhors`
+* Jackie Chan - The Kung-Fu Master (rev 4?) - Romset `jchan`
 * Joshi Volleyball - Romset `josvolly`
 * Journey - Romset `journey`
 * Juno First - Romset `junofrst`
@@ -1429,3 +1432,4 @@ Space Zap, Robby Roto and Wizard Of Wor also Professor Pacman is now playable [a
 * Ported the Penguin Adventure driver across from AdvanceMAME [arcadez, grant2258]
 * Ported the coolpool driver across from my xbox project 9 Ball Shootout and Cool Pool now playable [arcadez, grant2258]
 * Added the Gals Panic 3 driver from current MAME: the three GRAP2 RLE blitter / framebuffer chips, the priority layer, the ToyBox MCU simulation with its EEPROM, and the Super Kaneko Nova sprite chip from the suprnova sprite code; Gals Panic S3 on the Super Kaneko Nova driver, with an idle loop speedup [MAMEDev, vanni and claude]
+* Replaced the old Jackie Chan stub with the driver of MAME 0.264: two 68000s, the VIEW2 tilemaps, two Super Kaneko Nova sprite chips (the suprnova sprite code), the ToyBox MCU simulation (now shared with Gals Panic 3 in machine/kaneko_toybox.c) and the YMZ280B; `jchan` is now the rev 4 set and the rev 3 set of 0.78 is its clone `jchana`, as in current MAME [MAMEDev, vanni and claude]

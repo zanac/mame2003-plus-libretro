@@ -5946,7 +5946,9 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( galpanic )	/* (c) 1990 Kaneko */
 	DRIVER( galpanib )	/* (c) 1990 Kaneko */
 	DRIVER( galpani2 )	/* (c) 1993 Kaneko */
-	DRIVER( jchan )		/* (c) 199? Kaneko */
+	DRIVER( jchan )		/* (c) 1995 Kaneko */
+	DRIVER( jchana )	/* (c) 1995 Kaneko */
+	DRIVER( jchan2 )	/* (c) 1995 Kaneko */
 
 	/* Kaneko "AX System" games */
 	DRIVER( berlwall )	/* (c) 1991 Kaneko */

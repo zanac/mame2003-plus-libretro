@@ -17,13 +17,13 @@
 */
 
 #include "driver.h"
+#include "machine/kaneko_toybox.h"
 #include "state.h"
 #include "sound/ymz280b.h"
 
 void skns_drawsprites_ex( struct mame_bitmap *bitmap, const struct rectangle *cliprect, data32_t *spriteram_source, int spriteram_bytes, data32_t *spc_regs, int region, int pri_bits );
 void skns_sprite_kludge(int x, int y);
 
-static data16_t *galpani3_mcuram;
 static data16_t *galpani3_priority_buffer;
 static data16_t *galpani3_spriteram;
 static data16_t *galpani3_sprregs;
@@ -184,120 +184,6 @@ static READ16_HANDLER( grap2_2_r )  { return grap2_r(2, offset); }
 static WRITE16_HANDLER( grap2_0_w ) { grap2_w(0, offset, data, mem_mask); }
 static WRITE16_HANDLER( grap2_1_w ) { grap2_w(1, offset, data, mem_mask); }
 static WRITE16_HANDLER( grap2_2_w ) { grap2_w(2, offset, data, mem_mask); }
-
-
-/***************************************************************************
-
-    ToyBox MCU simulation
-
-***************************************************************************/
-
-static const UINT8 galpani3_toybox_table[0x100] = {
-0x7b,0x82,0xf0,0xbc,0x7f,0x1d,0xa2,0xc5,0x2a,0xfa,0x55,0xee,0x1a,0xd0,0x59,0x76,
-0x5e,0x75,0x79,0x16,0xa5,0xf6,0x84,0xed,0x0f,0x2e,0xf2,0x36,0x61,0xac,0xcd,0xab,
-0x01,0x3b,0x01,0x87,0x73,0xab,0xce,0x5d,0xd4,0x1d,0x68,0x2a,0x35,0xea,0x13,0x27,
-0x00,0xaa,0x46,0x36,0x6e,0x65,0x80,0x7e,0x19,0xe2,0x96,0xab,0xac,0xa5,0x6c,0x63,
-0x4a,0x6f,0x87,0xf6,0x6a,0xac,0x38,0xe2,0x1f,0x87,0xf9,0xaa,0xf5,0x41,0x60,0xa6,
-0x42,0xb9,0x30,0xf2,0xc3,0x1c,0x4e,0x4b,0x08,0x10,0x42,0x32,0xbf,0xb2,0xc5,0x0f,
-0x7a,0xab,0x97,0xf6,0xe7,0xb3,0x46,0xf8,0xec,0x2b,0x7d,0x5f,0xb1,0x10,0x03,0xe4,
-0x0f,0x22,0xdf,0x8d,0x10,0x66,0xa7,0x7e,0x96,0xbd,0x5a,0xaf,0xaa,0x43,0xdf,0x10,
-0x7c,0x04,0xe2,0x9d,0x66,0xd7,0xf0,0x02,0x58,0x8a,0x55,0x17,0x16,0xe2,0xe2,0x52,
-0xaf,0xd9,0xf9,0x0d,0x59,0x70,0x86,0x3c,0x05,0xd1,0x52,0xa7,0xf0,0xbf,0x17,0xd0,
-0x23,0x15,0xfe,0x23,0xf2,0x80,0x60,0x6f,0x95,0x89,0x67,0x65,0xc9,0x0e,0xfc,0x16,
-0xd6,0x8a,0x9f,0x25,0x2c,0x0f,0x2d,0xe4,0x51,0xb2,0xa8,0x18,0x3a,0x5d,0x66,0xa0,
-0x9f,0xb0,0x58,0xea,0x78,0x72,0x08,0x6a,0x90,0xb6,0xa4,0xf5,0x08,0x19,0x60,0x4e,
-0x92,0xbd,0xf1,0x05,0x67,0x4f,0x24,0x99,0x69,0x1d,0x0c,0x6d,0xe7,0x74,0x88,0x22,
-0x2d,0x15,0x7a,0xa2,0x37,0xa9,0xa0,0xb0,0x2c,0xfb,0x27,0xe5,0x4f,0xb6,0xcd,0x75,
-0xdc,0x39,0xce,0x6f,0x1f,0xfe,0xcc,0xb5,0xe6,0xda,0xd8,0xee,0x85,0xee,0x2f,0x04,
-};
-
-static UINT8 *mcu_data;			/* the data ROM, byte swapped (as current MAME loads it) and decrypted */
-static UINT16 mcu_com[4];
-static UINT16 galpani3_eeprom[0x40];	/* the 93C46 behind the MCU, 64 x 16 bits */
-
-static void galpani3_mcu_run(void)
-{
-	UINT16 mcu_command = galpani3_mcuram[0x0010/2];
-	UINT16 mcu_offset  = galpani3_mcuram[0x0012/2] / 2;
-	UINT16 mcu_param   = galpani3_mcuram[0x0014/2];
-	int i;
-
-	switch (mcu_command >> 8)
-	{
-		case 0x02:	/* read from NVRAM: the 68000 sees each EEPROM word byte swapped */
-			for (i = 0; i < 0x40; i++)
-			{
-				UINT16 dat = galpani3_eeprom[i];
-				galpani3_mcuram[(mcu_offset + i) & 0x7fff] = (dat >> 8) | ((dat & 0xff) << 8);
-			}
-			break;
-
-		case 0x42:	/* write to NVRAM */
-			for (i = 0; i < 0x40; i++)
-			{
-				UINT16 dat = galpani3_mcuram[(mcu_offset + i) & 0x7fff];
-				galpani3_eeprom[i] = (dat >> 8) | ((dat & 0xff) << 8);
-			}
-			break;
-
-		case 0x03:	/* DSW */
-			galpani3_mcuram[mcu_offset & 0x7fff] = readinputport(3);
-			break;
-
-		case 0x04:	/* protection: copy a table of the data ROM to the shared RAM */
-		{
-			const UINT8 *src = mcu_data + 0x10000;
-			int offs = (mcu_param & 0x3f) * 8;
-			UINT16 romstart  = src[offs + 2] | (src[offs + 3] << 8);
-			UINT16 romlength = src[offs + 4] | (src[offs + 5] << 8);
-			UINT16 ramdest   = galpani3_mcuram[0x0012/2];
-			UINT8 *dst = (UINT8 *)galpani3_mcuram;
-
-			for (i = 0; i < romlength; i++)
-				dst[BYTE_XOR_LE((ramdest + i) & 0xffff)] = src[(romstart + i) & 0xffff];
-			break;
-		}
-	}
-}
-
-static void galpani3_mcu_com_w(int n, data16_t data, data16_t mem_mask)
-{
-	COMBINE_DATA(&mcu_com[n]);
-	if (mcu_com[0] != 0xffff || mcu_com[1] != 0xffff || mcu_com[2] != 0xffff || mcu_com[3] != 0xffff)
-		return;
-	memset(mcu_com, 0, sizeof(mcu_com));
-	galpani3_mcu_run();
-}
-
-static WRITE16_HANDLER( mcu_com0_w ) { galpani3_mcu_com_w(0, data, mem_mask); }
-static WRITE16_HANDLER( mcu_com1_w ) { galpani3_mcu_com_w(1, data, mem_mask); }
-static WRITE16_HANDLER( mcu_com2_w ) { galpani3_mcu_com_w(2, data, mem_mask); }
-static WRITE16_HANDLER( mcu_com3_w ) { galpani3_mcu_com_w(3, data, mem_mask); }
-static READ16_HANDLER( mcu_status_r ) { return 0; }	/* bit 0 set = failure */
-
-static NVRAM_HANDLER( galpani3 )
-{
-	UINT8 buf[0x80];
-	int i;
-
-	if (read_or_write)
-	{
-		for (i = 0; i < 0x40; i++)
-		{
-			buf[i * 2] = galpani3_eeprom[i] >> 8;
-			buf[i * 2 + 1] = galpani3_eeprom[i] & 0xff;
-		}
-		mame_fwrite(file, buf, 0x80);
-	}
-	else
-	{
-		for (i = 0; i < 0x40; i++)
-			galpani3_eeprom[i] = 0xffff;
-		if (file && mame_fread(file, buf, 0x80) == 0x80)
-			for (i = 0; i < 0x40; i++)
-				galpani3_eeprom[i] = (buf[i * 2] << 8) | buf[i * 2 + 1];
-	}
-}
 
 
 /***************************************************************************
@@ -495,12 +381,12 @@ static ADDRESS_MAP_START( galpani3_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x280000, 0x287fff) AM_READWRITE(MRA16_RAM, galpani3_palette_w) AM_BASE(&galpani3_paletteram)	/* sprite palette */
 	AM_RANGE(0x300000, 0x303fff) AM_READWRITE(MRA16_RAM, galpani3_spriteram_w) AM_BASE(&galpani3_spriteram)
 	AM_RANGE(0x380000, 0x38003f) AM_READWRITE(MRA16_RAM, galpani3_sprregs_w) AM_BASE(&galpani3_sprregs)
-	AM_RANGE(0x400000, 0x40ffff) AM_RAM AM_BASE(&galpani3_mcuram)	/* shared with the MCU */
-	AM_RANGE(0x580000, 0x580001) AM_WRITE(mcu_com0_w)
-	AM_RANGE(0x600000, 0x600001) AM_WRITE(mcu_com1_w)
-	AM_RANGE(0x680000, 0x680001) AM_WRITE(mcu_com2_w)
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(mcu_com3_w)
-	AM_RANGE(0x780000, 0x780001) AM_READ(mcu_status_r)
+	AM_RANGE(0x400000, 0x40ffff) AM_RAM AM_BASE(&kaneko_toybox_mcuram)	/* shared with the MCU */
+	AM_RANGE(0x580000, 0x580001) AM_WRITE(kaneko_toybox_mcu_com0_w)
+	AM_RANGE(0x600000, 0x600001) AM_WRITE(kaneko_toybox_mcu_com1_w)
+	AM_RANGE(0x680000, 0x680001) AM_WRITE(kaneko_toybox_mcu_com2_w)
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko_toybox_mcu_com3_w)
+	AM_RANGE(0x780000, 0x780001) AM_READ(kaneko_toybox_mcu_status_r)
 	AM_RANGE(0x800000, 0x9fffff) AM_READWRITE(grap2_0_r, grap2_0_w)
 	AM_RANGE(0xa00000, 0xbfffff) AM_READWRITE(grap2_1_r, grap2_1_w)
 	AM_RANGE(0xc00000, 0xdfffff) AM_READWRITE(grap2_2_r, grap2_2_w)
@@ -542,24 +428,14 @@ static void galpani3_scanline(int scanline)
 
 static MACHINE_INIT( galpani3 )
 {
-	memset(mcu_com, 0, sizeof(mcu_com));
+	kaneko_toybox_reset();
 	timer_set(cpu_getscanlinetime(0), 0, galpani3_scanline);
 }
 
 static DRIVER_INIT( galpani3 )
 {
-	const UINT8 *rom = memory_region(REGION_USER1);
-	int i;
-
-	/* current MAME loads the data ROM byte swapped, then decrypts it */
-	mcu_data = auto_malloc(0x20000);
-	for (i = 0; i < 0x20000; i++)
-		mcu_data[i] = rom[i ^ 1] + galpani3_toybox_table[(i ^ 1) & 0xff];
-
+	kaneko_toybox_init(REGION_USER1, 3);
 	skns_sprite_kludge(0, 0);
-
-	state_save_register_UINT16("galpani3", 0, "mcu_com", mcu_com, 4);
-	state_save_register_UINT16("galpani3", 0, "eeprom", galpani3_eeprom, 0x40);
 }
 
 
@@ -655,7 +531,7 @@ static MACHINE_DRIVER_START( galpani3 )
 	MDRV_VBLANK_DURATION(0)
 
 	MDRV_MACHINE_INIT(galpani3)
-	MDRV_NVRAM_HANDLER(galpani3)
+	MDRV_NVRAM_HANDLER(kaneko_toybox)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(64*8, 64*8)
